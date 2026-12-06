@@ -10,7 +10,7 @@ The current Rust server renders the IDEA-sourced homepage and About page, a priv
 
 ## Product scope
 
-The current browser UI includes guest theme and language controls, consent and CCPA settings, and stateless preference sync. Its route and configuration inventory is still incomplete; the target product includes a browser administration control plane, a domain-user portal, Linux/BSD server deployment, and cross-platform companion CLI and telemetry agent. Domain authentication remains the responsibility of each supported operating system's native platform flow.
+The current browser UI includes guest theme and language preference controls, consent and CCPA settings, and stateless preference sync. Six locale catalogs are embedded, the page shell, preference pages, and shared error messages are localized, and the CLI and agent send the selected language to the server. Most other page copy and all CLI/agent output remain English, so full translation coverage is unfinished. The route and configuration inventory is also incomplete; the target product includes a browser administration control plane, a domain-user portal, Linux/BSD server deployment, and cross-platform companion CLI and telemetry agent. Domain authentication remains the responsibility of each supported operating system's native platform flow.
 
 ## Quick Start
 

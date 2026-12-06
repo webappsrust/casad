@@ -1,5 +1,6 @@
 # Casad
 
+[![CI](https://github.com/webappsrust/casad/actions/workflows/ci.yml/badge.svg)](https://github.com/webappsrust/casad/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-0.1.0-blue)](Cargo.toml)
 [![License](https://img.shields.io/github/license/webappsrust/casad)](LICENSE.md)
 
 ## About
@@ -17,7 +18,7 @@ Casad is an open-source, self-hosted replacement for an organization's identity,
 - Built-in Terms of Service at `/server/terms` and matching JSON API at `/api/{api_version}/server/terms` (default version `v1`).
 - Built-in security disclosure policy at `/server/security/policy` and matching Markdown API at `/api/{api_version}/server/security/policy` (JSON by default, raw Markdown for text requests).
 - Configured DPO contact page at `/server/dpo` and JSON API at `/api/{api_version}/server/dpo`; the address falls back to the public general contact, and the admin address is never shown.
-- Guest theme and language controls, consent and CCPA settings, reset, and stateless preference sync at `/server/preferences` and `/server/preferences/sync`, with versioned API reads, saves, export, and import.
+- Guest theme and language preference controls, consent and CCPA settings, reset, and stateless preference sync at `/server/preferences` and `/server/preferences/sync`, with versioned API reads, saves, export, and import. The preference pages and shared error messages are translated; most other page and command output remains English.
 - Permanent `/server` redirect to `/server/about`; public stylesheets are embedded in the server binary.
 - Themed not-found pages, canonical API 404 responses, and panic-safe server error responses.
 - Versioned and unversioned health APIs at `/api/{api_version}/server/healthz` (default version `v1`) and `/api/healthz`.
@@ -28,7 +29,7 @@ Casad is an open-source, self-hosted replacement for an organization's identity,
 - A `--status` check for the local health endpoint and a configurable URL path prefix with `--baseurl`.
 - The companion CLI implements API request, interactive terminal, setup/login, configuration, update, and shell completion flows. Native GUI and project-specific user/org discovery remain incomplete. The server lacks `/api/autodiscover`, so requests and setup cannot yet connect to this server end to end.
 - The companion agent provides registration, status, connection testing, health metrics, buffering, checksum-verified updates, and shared shell integration. Server-side enrollment/reporting APIs and the complete IDEA.md inventory and security-event collection remain incomplete.
-- A Docker-based Linux musl smoke-test workflow for the server, CLI, and agent; it is currently blocked by the required Rust image's inability to build Askama proc macros, tracked in TODO.SERVER.md.
+- `make test` runs the Docker-based Linux musl binary and HTTP smoke checks in `tests/run_tests.sh`; the required Rust image currently fails to build Askama proc macros, as recorded in the parent `TODO.SERVER.md`.
 
 ## Production
 

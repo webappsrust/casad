@@ -4,9 +4,10 @@ This file tracks unfinished project implementation work. AI.md is the implementa
 
 ## Implementation dependency order
 
-1. Finish the AI.md and IDEA.md route/page inventory parsers and the route
-   drift tests before adding more endpoints; every declared route must be
-   mounted or explicitly resolved in the authoritative inventory.
+1. Add AI.md and page-route inventory parsers and cross-check the parsed IDEA
+   API inventory against mounted or explicitly resolved handlers before adding
+   endpoints; every declared route must be covered by the drift tests. The
+   IDEA API table parser and its syntax checks are implemented.
 2. Complete configuration reload, storage, request-origin resolution, token
    issuance, authorization, rate limiting, and audit attribution before
    implementing protected API operations or exposing them through MCP.
@@ -49,7 +50,7 @@ This file tracks unfinished project implementation work. AI.md is the implementa
 
 ## Client, agent, and security operations
 
-- [ ] Implement the Part 33 companion CLI and cross-platform telemetry agent, with no domain-login provider or remote shell/task capability.
+- [ ] Implement the Part 33 companion CLI and cross-platform telemetry agent, with no domain-login provider or remote shell/task capability. Add signed, sequenced, expiring server-to-agent instruction polling, key pinning/rotation/revocation, closed-schema validation, replay protection, and the required rejection/rotation tests against the `collection_policy` body contract in IDEA.md.
 - [ ] Implement first-party XDR/SIEM, event and metric ingestion, retention, detections, incidents, scoped response approval, and third-party connectors.
 - [ ] Implement optional external MDM integrations without shipping mobile apps or agents.
 - [ ] Validate security controls, native client interoperability, supported platform behavior, and all public interfaces against AI.md and IDEA.md.
