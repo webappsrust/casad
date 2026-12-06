@@ -1,3 +1,15 @@
 # Development
 
-The Rust workspace, Makefile, Docker build setup, and tests have not been scaffolded. Follow the repository's [AGENTS.md](https://github.com/webappsrust/casad/blob/main/AGENTS.md), AI.md, SPEC.md, and IDEA.md before making implementation changes. Rust builds and tests must use the `casjaysdev/rust:latest` Docker toolchain and the project-scoped caches required by AI.md.
+The repository contains a Rust package for the server, companion CLI, and telemetry agent. Rust compilation and checks must use the `casjaysdev/rust:latest` Docker image; do not install or invoke Rust directly on the host.
+
+Run the current full test target from the repository root:
+
+```bash
+make test
+```
+
+It runs shell lint and formatting checks, `cargo fmt --check`, Clippy with warnings denied, `cargo audit`, `cargo deny check advisories`, Rust unit tests, the configured line-coverage floor, and the Linux musl binary/HTTP smoke suite. A successful run verifies the current health-only implementation; it does not mean the product requirements in IDEA.md are complete.
+
+The Rust download caches and target directory live under the project-scoped temporary directory defined by the Makefile. Docker must mount Cargo's `registry/` and `git/` caches only; mounting over the image's Cargo or Rustup homes hides the toolchain.
+
+Before changing behavior, follow [AI.md](https://github.com/webappsrust/casad/blob/main/AI.md), [SPEC.md](https://github.com/webappsrust/casad/blob/main/SPEC.md), and [IDEA.md](https://github.com/webappsrust/casad/blob/main/IDEA.md). The project TODO tracks implementation work that remains.
