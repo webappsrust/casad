@@ -4,19 +4,20 @@
 
 ## CRITICAL - NEVER DO
 
-- Never change the MIT project license or third-party notices without reviewing license obligations.
-- Never hardcode project identity values when IDEA.md or the remote provides them.
-- Never store runtime configuration, data, logs, or build artifacts in the source tree.
+- Never change the project license or omit third-party license obligations.
+- Never hardcode values that must come from IDEA.md, the actual remote, or derived project metadata.
+- Never put runtime state, credentials, build output, or release artifacts in the checkout.
+- Never expand the supported server OS boundary beyond Linux/BSD; the CLI and agent use their distinct cross-platform matrix.
 
 ## CRITICAL - ALWAYS DO
 
-- Resolve project variables from IDEA.md first, then the remote, then the path.
-- Keep server outputs Linux/BSD-only and CLI/agent outputs within the Part 33 matrix, subject to SPEC.md.
-- Use OS-specific paths and stable `internal_name` for persisted data and service identifiers.
+- Resolve project variables from IDEA.md first, then verified remote metadata, then project paths; keep `internal_name` and `internal_org` stable after first setup.
+- Use the required source layout, naming, and platform-specific config/data/cache/log/backup paths.
+- Keep generated build and test artifacts under the project-scoped OS temp directory.
 
 ## Key rules summary
 
-- Casad is MIT licensed. Preserve required third-party notices in LICENSE.md.
-- Runtime files belong in OS paths or the project-scoped temp root during development.
+- Casad is MIT licensed. Check third-party notices and dependency licenses.
+- Preserve the product's domain identity and native-client responsibilities when aligning implementation.
 
 For complete details, see AI.md PART 2, 3, 4.

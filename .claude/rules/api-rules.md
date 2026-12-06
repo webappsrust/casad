@@ -4,19 +4,21 @@
 
 ## CRITICAL - NEVER DO
 
-- Never add unversioned API routes except those explicitly listed in AI.md.
-- Never keep legacy route aliases or return credentials in query strings.
-- Never make API and browser handlers diverge for documented aliases.
+- Never invent routes, methods, aliases, payload fields, or error codes outside the defined contracts.
+- Never leak credentials in URLs, return private health data, or let browser and API authorization differ.
+- Never omit HEAD behavior for GET routes or permit a HEAD request to mutate state.
+- Never claim TLS, ACME, OpenAPI, GraphQL, or protocol support that is not implemented and verified.
 
 ## CRITICAL - ALWAYS DO
 
-- Follow the route inventory in IDEA.md and AI.md, with correct HTTP methods and status codes.
-- Use the standard JSON success/error envelopes, content negotiation, and request IDs.
-- Enforce TLS and certificate behavior defined by the specification.
+- Match the IDEA.md route inventory and AI.md method, versioning, auth, status, envelope, and negotiation rules.
+- Validate and bound all request input; return the standard error shape and request identifier.
+- Keep health structure and field order canonical, public-safe, and synchronized with its server-rendered page.
+- Enforce certificate, TLS, redirect, proxy-trust, and secure-cookie behavior as specified.
 
 ## Key rules summary
 
-- Every GET route supports HEAD with matching metadata and no response body or state changes.
-- Pair user-facing and admin APIs with their required server-rendered pages.
+- Only explicitly specified unversioned standard-protocol endpoints are unversioned; ordinary APIs use the configured API version.
+- API behavior must work independently and user-facing capabilities must have a paired authorized browser workflow.
 
 For complete details, see AI.md PART 13, 14, 15.

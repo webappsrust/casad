@@ -6,14 +6,29 @@
 
 Casad is an open-source, self-hosted replacement for an organization's identity, directory, DNS, email, collaboration, and core IT infrastructure. The server targets Linux and BSD; its companion CLI and telemetry agent are intended to support the platforms listed in [IDEA.md](IDEA.md).
 
-**Implementation status:** the Rust server currently exposes public health endpoints and the CLI and agent binaries currently provide only their help and version output. Authentication, persistence, administration, user pages, integrations, and production deployment are not implemented, so this build is not suitable for production use.
+**Implementation status:** the server currently provides a public homepage, About, Help, Privacy, Terms, DPO contact, security disclosure policy, guest preferences and sync, public health endpoints, and initial configuration and startup foundations. It creates SQLite databases and starter schemas, but application data is not yet persisted and the planned authentication, administration, user pages, infrastructure services, and production installation path are incomplete. Do not use it for production identity or infrastructure.
 
 ## Features
 
 - Server-rendered health page at `/server/healthz`.
-- Versioned and unversioned health APIs at `/api/v1/server/healthz` and `/api/healthz`.
+- IDEA-sourced project homepage at `/` and About page at `/server/about`, with current health and implementation status.
+- Current implementation help at `/server/help`, with links to the live health interfaces and implementation limits.
+- Privacy policy at `/server/privacy` and a versioned JSON mirror populated from the available privacy settings and built-in policy text.
+- Built-in Terms of Service at `/server/terms` and matching JSON API at `/api/{api_version}/server/terms` (default version `v1`).
+- Built-in security disclosure policy at `/server/security/policy` and matching Markdown API at `/api/{api_version}/server/security/policy` (JSON by default, raw Markdown for text requests).
+- Configured DPO contact page at `/server/dpo` and JSON API at `/api/{api_version}/server/dpo`; the address falls back to the public general contact, and the admin address is never shown.
+- Guest theme and language controls, consent and CCPA settings, reset, and stateless preference sync at `/server/preferences` and `/server/preferences/sync`, with versioned API reads, saves, export, and import.
+- Permanent `/server` redirect to `/server/about`; public stylesheets are embedded in the server binary.
+- Themed not-found pages, canonical API 404 responses, and panic-safe server error responses.
+- Versioned and unversioned health APIs at `/api/{api_version}/server/healthz` (default version `v1`) and `/api/healthz`.
 - Health responses in HTML, JSON, and plain text according to the request's `Accept` header and user agent.
-- Static Linux musl builds of the server, CLI, and agent in the Docker-based test workflow.
+- Layered YAML configuration from `server.yml`, sorted `server.d/` drop-ins, and `secrets.yml`, with path, port, mode, and HTTP-limit validation.
+- First-run configuration and platform-aware config, data, cache, log, database, and backup directory selection.
+- Separate owner-restricted SQLite server and user databases with WAL mode, serialized writes, health probes, and idempotent starter schemas.
+- A `--status` check for the local health endpoint and a configurable URL path prefix with `--baseurl`.
+- The companion CLI implements API request, interactive terminal, setup/login, configuration, update, and shell completion flows. Native GUI and project-specific user/org discovery remain incomplete. The server lacks `/api/autodiscover`, so requests and setup cannot yet connect to this server end to end.
+- The companion agent provides registration, status, connection testing, health metrics, buffering, checksum-verified updates, and shared shell integration. Server-side enrollment/reporting APIs and the complete IDEA.md inventory and security-event collection remain incomplete.
+- A Docker-based Linux musl smoke-test workflow for the server, CLI, and agent; it is currently blocked by the required Rust image's inability to build Askama proc macros, tracked in TODO.SERVER.md.
 
 ## Production
 
@@ -21,21 +36,48 @@ Casad does not yet have a production installation path or published release. Do 
 
 ## Client
 
-The `casad-cli` and `casad-agent` binaries currently support `--help` and `--version`. Their operational commands are not implemented yet.
+The `casad-cli` and `casad-agent` binaries have operational client-side flows, but they depend on server APIs that are not yet implemented. The CLI supports `request METHOD PATH [JSON]`, interactive terminal setup/login/status, API-token configuration, update checks, and shell completions. The agent supports enrollment, status, connection tests, health-metric reporting, offline buffering, and verified updates. Native desktop GUI support, server-side agent APIs, complete asset inventory, and security-event reporting are unfinished; these binaries are not production-ready.
 
 ## Configuration
 
-The server currently accepts `--address` and `--port`. It listens on `127.0.0.1:64080` by default. The configuration files, generated directories, and other settings described in [AI.md](AI.md) are not implemented yet.
+The server reads `server.yml`, ordered YAML files in `server.d/`, and `secrets.yml` from its configuration directory. On first run it creates `server.yml` with the chosen port. The default listen address is `[::]`; the default port is a random available port from `64000` through `64999` on a host and `80` in an application container. `--address` and `--port` override the files; `LISTEN` and `PORT` provide deployment overrides. `--config`, `--data`, `--cache`, `--log`, `--backup`, and `--baseurl` set their corresponding paths or route prefix. Local SQLite stores and initial schemas are created, but application features do not yet persist data in them. Remote databases, production logging, backups, services, authentication, and administration described in [AI.md](AI.md) are not implemented yet.
 
 ## API
 
 | Method | Route | Response |
 |--------|-------|----------|
-| `GET` | `/server/healthz` | HTML by default; JSON or readable plain text when requested |
-| `GET` | `/api/v1/server/healthz` | JSON by default; raw plain text via `.txt`, `Accept: text/plain`, or a recognized HTTP tool |
-| `GET` | `/api/healthz` | Unversioned health alias with the same API formats |
+| `GET` | `/[baseurl]/` | Server-rendered product homepage sourced from IDEA.md |
+| `GET` | `/[baseurl]/server` | Permanent redirect to `/[baseurl]/server/about` |
+| `GET` | `/[baseurl]/server/about` | About page sourced from IDEA.md |
+| `GET` | `/[baseurl]/api/{api_version}/server/about` | Structured About content in JSON or plain text |
+| `GET` | `/[baseurl]/server/help` | Operational help for the currently available server features |
+| `GET` | `/[baseurl]/api/{api_version}/server/help` | Current help content in JSON |
+| `GET` | `/[baseurl]/server/privacy` | Privacy policy with configured data-handling, cookie, retention, and third-party settings |
+| `GET` | `/[baseurl]/api/{api_version}/server/privacy` | Privacy policy data in a standard `{ok, data}` JSON envelope |
+| `GET` | `/[baseurl]/server/preferences` | Guest theme, language, consent, CCPA, and reset controls |
+| `POST` | `/[baseurl]/server/preferences` | CSRF-protected preference, consent, CCPA, and reset actions |
+| `GET` | `/[baseurl]/server/preferences/sync` | HTML sync page or negotiated text/JSON export |
+| `POST` | `/[baseurl]/server/preferences/sync` | CSRF-protected additive preference import |
+| `GET` | `/[baseurl]/server/preferences/sync/import` | Shared-link import for consented preference cookies |
+| `GET` | `/[baseurl]/api/{api_version}/server/preferences` | Guest preference values from cookies |
+| `POST` | `/[baseurl]/api/{api_version}/server/preferences` | Strict JSON or form preference save without CSRF |
+| `GET` | `/[baseurl]/api/{api_version}/server/preferences/sync` | Stateless preference export |
+| `GET` | `/[baseurl]/api/{api_version}/server/preferences/sync/import` | Additive preference import result |
+| `GET` | `/[baseurl]/server/terms` | Built-in Terms of Service page |
+| `GET` | `/[baseurl]/api/{api_version}/server/terms` | Built-in Terms content in JSON |
+| `GET` | `/[baseurl]/server/security/policy` | Built-in coordinated-disclosure policy page |
+| `GET` | `/[baseurl]/api/{api_version}/server/security/policy` | Built-in Markdown policy in JSON or raw Markdown for text requests |
+| `GET` | `/[baseurl]/server/dpo` | Configured DPO contact page with public general-email fallback |
+| `GET` | `/[baseurl]/api/{api_version}/server/dpo` | DPO contact in JSON; `privacy_url` is `null` until request-origin resolution is implemented |
+| `GET` | `/[baseurl]/server/healthz` | HTML by default; JSON or readable plain text when requested |
+| `GET` | `/[baseurl]/api/{api_version}/server/healthz` | JSON by default; raw plain text via `.txt`, `Accept: text/plain`, or a recognized HTTP tool |
+| `GET` | `/[baseurl]/api/{api_version}/server/healthz.txt` | Flat machine-oriented health values |
+| `GET` | `/[baseurl]/api/healthz` | Unversioned health alias with the same API formats |
+| `GET` | `/[baseurl]/api/healthz.txt` | Unversioned plain-text health alias |
 
-The current server reports `unhealthy` and returns HTTP `503` because its database, cache, disk, and scheduler are not initialized. Replace `YOUR_SERVER` with the address of a running instance:
+`[baseurl]` is the value configured by `--baseurl` or `server.baseurl`; omit that segment when the value is `/`.
+
+The current server initializes separate local SQLite server and user databases, but reports `maintenance` and returns HTTP `503` while cache, disk, and scheduler checks are unavailable. Replace `YOUR_SERVER` with the address of a running instance. The examples use the default API version `v1` and base URL `/`; configure another version with `server.api_version`:
 
 ```bash
 curl -q -LSsf https://YOUR_SERVER/server/healthz
@@ -47,7 +89,7 @@ curl -q -LSsf https://YOUR_SERVER/api/v1/server/healthz.txt
 
 ### Product requirements
 
-The intended product scope and business rules are in [IDEA.md](IDEA.md). Project-specific requirements are in [SPEC.md](SPEC.md), and the implementation specification is [AI.md](AI.md).
+AI.md is the authoritative implementation specification. IDEA.md defines the product and its domain-specific behavior; implementation follows AI.md wherever they differ. TODO.AI.md tracks unfinished project work, while the parent repository's TODO.SERVER.md is reserved for contradictions inside AI.md.
 
 ## Development
 

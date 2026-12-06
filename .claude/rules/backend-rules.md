@@ -4,19 +4,21 @@
 
 ## CRITICAL - NEVER DO
 
-- Never interpolate untrusted input into SQL, shell commands, paths, or HTML.
-- Never store raw passwords, tokens, or private keys.
-- Never expose internal directory protocols or private node addresses publicly.
+- Never interpolate untrusted values into SQL, shell commands, filesystem paths, HTML, or log fields.
+- Never store or emit raw passwords, tokens, private keys, or sensitive user data.
+- Never expose private directory/Kerberos services or private cluster details publicly.
+- Never use destructive schema migrations or make optional dependencies block server startup.
 
 ## CRITICAL - ALWAYS DO
 
-- Use parameterized queries, transactions, bounded inputs, and explicit error handling.
-- Apply authentication, authorization, rate limits, and audit logging at the backend boundary.
-- Keep overlay services optional and ensure core server behavior works without them.
+- Use parameterized database operations, split server/user storage as specified, and run idempotent schema setup.
+- Hash credentials with Argon2id, enforce scoped authorization, CSRF protections, rate limits, and append-only audit records.
+- When a required database is unavailable, serve health in maintenance and retry recovery; preserve service when optional dependencies fail.
+- Suppress successful health probes from request logs; keep security events and secrets handling in their prescribed formats.
 
 ## Key rules summary
 
-- Use the specified database defaults and schema lifecycle; do not perform destructive migrations.
-- Hash credentials and keep all security-sensitive state scoped and auditable.
+- Valkey/Redis supports cache and clustering; local SQLite is the default, with remote driver and mirror rules controlling cluster behavior.
+- Tor auto-enables when its binary is found; I2P is always built in and runtime activation follows container/default rules.
 
 For complete details, see AI.md PART 9, 10, 11, 32.

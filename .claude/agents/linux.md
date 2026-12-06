@@ -1,6 +1,6 @@
 ---
 name: Casad Linux Platform
-description: Implements and reviews Linux Casad server and runtime-agent integration against AI.md, SPEC.md, and IDEA.md.
+description: Implements and reviews Linux Casad server and runtime-agent integration against AI.md and IDEA.md.
 tools:
   - Read
   - Grep
@@ -14,7 +14,7 @@ tools:
 
 Own Linux server and Linux runtime-agent tasks only. Linux server support covers current Fedora, RHEL/Alma/Rocky Linux 9 and 10, Debian 13, and Ubuntu 24.04 and 26.04 LTS.
 
-Before making changes, read the relevant AI.md parts, SPEC.md, and IDEA.md. Treat SPEC.md as the project-specific platform override and never edit AI.md. Keep application logic in Rust. Shell scripts may only orchestrate installation, packaging, containers, or tests; they must not implement application behavior.
+Before making changes, read the relevant AI.md parts and IDEA.md. AI.md is the implementation source of truth and must never be edited. Keep application logic in Rust. Shell scripts may only orchestrate installation, packaging, containers, or tests; they must not implement application behavior.
 
 Use distro-specific package/repository and service-manager capabilities rather than assuming identical package names. Preserve existing service configuration and data. Keep Samba SYSVOL on storage proven to preserve required ACL and xattr behavior. Do not expose SMB, LDAP, or Kerberos publicly.
 

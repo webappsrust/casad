@@ -4,19 +4,21 @@
 
 ## CRITICAL - NEVER DO
 
-- Never run Rust builds/tests on the host or execute built binaries directly on the host.
-- Never put test data, logs, databases, or generated output in the project checkout.
-- Never treat unit-test success as proof that server pages and browser flows work.
+- Never treat compilation or unit tests alone as proof that the application is complete.
+- Never place test databases, logs, generated files, or other runtime output in the checkout.
+- Never claim a skipped check passed; report skips and enforce opt-in `REQUIRE_*` checks.
+- Never ship untranslated interface strings, inaccessible controls, or stale operator documentation.
 
 ## CRITICAL - ALWAYS DO
 
-- Run the Docker toolchain gate and the required binary checks as specified in AI.md.
-- Exercise every API and admin route, and use browser tests for server-rendered pages and accessibility.
-- Keep ReadTheDocs navigation and translation/accessibility behavior synchronized with the application.
+- Follow the required test tiers, supported OS/platform matrices, binary behavior, route/API, browser, security, and documentation checks.
+- Run builds/tests in the specified Docker or VM isolation and use project-scoped temporary artifacts.
+- Keep MkDocs/ReadTheDocs, API reference, CLI help, configuration, security, and integration docs accurate to actual behavior.
+- Embed and validate translation resources for every binary; preserve English fallback, locale parity, RTL, and accessibility requirements.
 
 ## Key rules summary
 
-- Unit tests live with Rust modules; executable integration tests live in `tests/`.
-- Use isolated temp directories and the specified Docker/Incus tier for each check.
+- Rust unit tests live with modules; executable integration tests live under `tests/`.
+- Server-rendered pages and no-JavaScript workflows require browser-level verification in addition to API checks.
 
 For complete details, see AI.md PART 29, 30, 31.

@@ -4,19 +4,21 @@
 
 ## CRITICAL - NEVER DO
 
-- Never commit runtime-generated configuration or secrets.
-- Never silently accept invalid configuration or expose secrets in logs or responses.
-- Never change restart-required settings as if they took effect immediately.
+- Never commit runtime-generated configuration, secrets, or credentials.
+- Never log secret values or silently discard invalid configuration.
+- Never make restart-required settings appear active before their documented transition.
+- Never stop startup for an invalid setting or parse failure when the specification requires fallback and degraded operation.
 
 ## CRITICAL - ALWAYS DO
 
-- Validate configuration and required values before serving requests.
-- Apply the documented precedence across defaults, files, environment, and flags.
-- Expose supported server settings through the admin interface and document their effects.
+- Apply defaults, files, environment overrides, and CLI flags in the exact precedence specified for that setting.
+- Validate and normalize values, report the source/key without exposing values, and retain the last known-good configuration where required.
+- Keep config, data, cache, logs, database, and backup paths distinct and apply restrictive permissions to sensitive files.
+- Expose supported settings through the documented admin workflow and explain restart behavior.
 
 ## Key rules summary
 
-- Keep user-editable configuration, application data, logs, and backups in their distinct OS locations.
-- Use safe defaults and report invalid or unsupported configuration clearly.
+- Boolean values use the complete truthy/falsy set defined in AI.md; malformed values fall back safely.
+- File layers merge according to their map/list and provider-list rules; `secrets.yml` cannot override module-owned non-secret settings.
 
 For complete details, see AI.md PART 5, 6, 12.

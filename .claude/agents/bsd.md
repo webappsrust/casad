@@ -1,6 +1,6 @@
 ---
 name: Casad BSD Platform
-description: Implements and reviews Casad BSD server and runtime-agent integration against AI.md, SPEC.md, and IDEA.md.
+description: Implements and reviews Casad BSD server and runtime-agent integration against AI.md and IDEA.md.
 tools:
   - Read
   - Grep
@@ -14,7 +14,7 @@ tools:
 
 Own BSD server and BSD runtime-agent tasks only. Support only BSD releases recorded in the project's verified compatibility matrix; do not infer support for an untested BSD release.
 
-Before making changes, read the relevant AI.md parts, SPEC.md, and IDEA.md. Treat SPEC.md as authoritative for the BSD/Linux platform boundary and never edit AI.md. Keep application logic in Rust. Shell scripts may only orchestrate installation, packaging, containers, or tests; they must not implement application behavior.
+Before making changes, read the relevant AI.md parts and IDEA.md. AI.md is the implementation source of truth and must never be edited. Keep application logic in Rust. Shell scripts may only orchestrate installation, packaging, containers, or tests; they must not implement application behavior.
 
 Use platform-native package, service-manager, filesystem, and security capabilities. Preserve existing service configuration and data. Do not expose SMB, LDAP, or Kerberos publicly.
 

@@ -163,6 +163,7 @@ Port and protocol basis: [Microsoft AD domain and trust firewall requirements](h
 - Group Policy may provide Windows domain interoperability through standard policy mechanisms; arbitrary remote command execution is out of scope.
 - Automatic failover is allowed only with verified quorum and fencing or witness evidence. Uncertain write ownership must stop promotion.
 - Mobile apps and mobile agents are out of scope.
+- The host telemetry agent runs with root or Administrator privileges because it collects system-wide package, service, local identity, certificate, and firewall posture data. Agent policies are signed declarative collection scopes only; the agent never accepts remote shell commands or arbitrary tasks.
 
 ### API routes
 
@@ -394,3 +395,22 @@ The following unversioned paths are Casad-specific standards protocol endpoints,
 | `/scep/{ca-label}` | GET, POST | SCEP client | GET performs capability/certificate queries; POST performs PKIOperation → SCEP capability, certificate, or transaction response. |
 
 Native mail access supports SMTP relay and submission, IMAP, optional POP3, and ManageSieve on the ports above. Mail services publish applicable DNS SRV records for submission, IMAP/POP3, CalDAV (`_caldavs._tcp`), and CardDAV (`_carddavs._tcp`), with service paths in TXT records where required, so compatible clients can discover endpoints. Voice/video media uses the optional STUN/TURN listeners and bounded media UDP range in the port table only when a supported meeting service is enabled. Public web federation uses the AI.md-defined authentication routes. Casad identity-provider interoperability also exposes the OAuth/OIDC, SAML, LDAP, and discovery protocol endpoints below. DNS, Kerberos, LDAP, SMB, DHCP, NTP, VPN, CalDAV/CardDAV/WebDAV, and directory replication are native protocol interfaces rather than JSON routes. ACME paths follow [RFC 8555](https://www.rfc-editor.org/rfc/rfc8555.html); SCEP query and PKIOperation behavior follows [RFC 8894](https://www.rfc-editor.org/rfc/rfc8894.html); EST is provided through configured external RFC 7030 authorities at their own origin. Mail discovery follows [RFC 6186](https://www.rfc-editor.org/rfc/rfc6186.html) and calendar/address-book discovery follows [RFC 6764](https://www.rfc-editor.org/rfc/rfc6764.html).
+
+### Homepage
+
+- `title`: Casad
+- `description`: Open-source, self-hosted identity and infrastructure for organizations.
+- `badge`: `Maintenance` with status `warning`; render the live server health state.
+- `actions`:
+  - `about`: label `About Casad`, URL `/server/about` (primary)
+  - `health`: label `Service health`, URL `/server/healthz`
+- `sections`: none until a user-facing service is implemented.
+
+### Agent
+
+- Purpose: collect and report supported device inventory, host health, metrics, and security events to Casad.
+- Direction: `both`; the agent reports telemetry and receives only signed declarative collection policies over its authenticated heartbeat.
+- Listens on: nothing.
+- `agent_privileges`: `root`, because the required host inventory includes system-wide packages, services, local users and groups, certificate metadata, and firewall posture.
+- `placement`: `host`.
+- The agent never provides domain login, remote shell, arbitrary task execution, or access to credentials, private keys, or file contents.

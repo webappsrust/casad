@@ -1,7 +1,45 @@
 # Installation
 
-Casad does not yet publish a production-ready server package, container image, or release archive. The binaries built during the test workflow are disposable verification artifacts, not installable releases.
+Casad does not yet have a production installation path or a published release.
+The current server does not provide domain authentication, persistence,
+administration, or the infrastructure services required by IDEA.md. Do not use
+this build for organization identity or production infrastructure.
 
-The server currently listens on `127.0.0.1:64080` by default and exposes only its health page and health API. It does not yet configure authentication, data persistence, service supervision, or the infrastructure roles described in IDEA.md. Do not expose this development implementation to an untrusted network or use it for organization identity or infrastructure.
+## Development verification
 
-For contributors, the supported validation path is to install Docker and run `make test` from the repository root. The command builds and runs the current server, CLI, and agent checks inside the prescribed Docker toolchains. Installation instructions for Linux and BSD servers and the cross-platform companion binaries will be added when their packaging and service workflows are implemented.
+Install Docker, then run the prescribed project gate from the repository root:
+
+```bash
+make test
+```
+
+The gate checks shell scripts, Rust formatting and Clippy, dependency
+advisories, library tests and coverage, then builds the Linux binaries and runs
+their smoke checks in containers. It is the current contributor verification
+path, not an installation procedure.
+
+## Current server behavior
+
+The server listens on `[::]` and selects a random available port between 64000
+and 64999 on a host. In an application container, it defaults to `[::]:80`.
+`PORT` and `LISTEN` override these defaults. The first server run creates
+`server.yml` in the platform configuration directory. See
+[Configuration](configuration.md) for the current directory and override
+rules.
+
+The server currently provides a homepage, About, Help, Privacy, built-in
+Terms, DPO contact, and security disclosure policy pages; guest theme and
+language preferences, consent controls and stateless sync; themed error pages;
+embedded public stylesheets; health interfaces in HTML, JSON, and plain text;
+basic configuration loading; startup directory selection; and initialization
+of separate SQLite databases with starter schemas. Application features do
+not yet persist data in those databases. TLS, service-manager integration,
+privilege dropping, authentication, backups, packages, and production
+installation are still under implementation. The `make test` gate currently
+stops when the maintained Rust image cannot compile Askama proc macros; the
+AI.md toolchain defect is recorded in the parent `TODO.SERVER.md`.
+
+The companion CLI and agent binaries have client-side request, setup, health,
+telemetry, buffering, and update flows, but the server-side APIs they require
+are incomplete. They are not ready for production use. See the [CLI guide](cli.md)
+for the supported client commands.

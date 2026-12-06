@@ -4,19 +4,21 @@
 
 ## CRITICAL - NEVER DO
 
-- Never add Makefile targets beyond the six specified targets.
-- Never invoke Cargo directly on the host or write build outputs into the checkout.
-- Never let `clean` remove anything outside the prescribed Rust output directories.
+- Never add targets beyond the six defined targets or make CI call Makefile targets.
+- Never run Cargo on the host or place build/release output in the source tree.
+- Never let `clean` delete paths outside the prescribed project Rust output directories.
+- Never bypass shell/toolchain safety checks or hide a child command's actual exit status.
 
 ## CRITICAL - ALWAYS DO
 
-- Provide `build`, `test`, `release`, `docker`, `clean`, and `help` exactly as specified.
-- Use `casjaysdev/rust:latest` with the shared project-scoped Cargo caches.
-- Keep CI commands direct; CI workflows do not call Makefile targets.
+- Provide exactly `build`, `test`, `release`, `docker`, `clean`, and `help` with their specified responsibilities.
+- Resolve project identity from IDEA.md and use `$PROJECT_TMP_DIR/rust/{bin,release}` plus shared project-scoped caches.
+- Use the maintained Docker Rust toolchain and prescribed targets, resources, and timeout bounds.
+- Keep the test target's lint, security, unit, coverage, binary, and smoke checks complete.
 
 ## Key rules summary
 
-- Resolve project variables from IDEA.md before remote/path fallbacks.
-- Keep build and release outputs under `$PROJECT_TMP_DIR/rust/`.
+- The `test` target runs the full required suite; successful compilation alone is insufficient.
+- `release` produces supported platform binaries and integrity manifests exactly as specified.
 
 For complete details, see AI.md PART 26.

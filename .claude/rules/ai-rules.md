@@ -4,19 +4,20 @@
 
 ## CRITICAL - NEVER DO
 
-- Never edit `AI.md`; it is the read-only implementation specification.
-- Never guess when a rule or product behavior is unclear; read the relevant spec and ask when needed.
-- Never leave known defects only in chat or claim completion without verification.
+- Never edit `AI.md`; it is read-only and authoritative for implementation.
+- Never guess product behavior, values, or security rules; read the relevant PART and ask only when it leaves a product decision unresolved.
+- Never rush past cross-references, leave defects only in chat, or claim completion from a successful build alone.
+- Never add unrequested features, stubs, placeholders, or unfinished TODO comments.
 
 ## CRITICAL - ALWAYS DO
 
-- Follow `SPEC.md` overrides, then `AI.md`, then fallback conventions.
-- Read the relevant AI.md parts before implementation and verify against their checkpoints.
-- Keep implementation, IDEA.md, README, API descriptions, and docs synchronized.
+- Follow `AI.md` as the implementation source of truth; use IDEA.md for product behavior and correct it when it conflicts with AI.md.
+- Read the applicable PART before work, preserve existing behavior while aligning implementation, and verify the complete user-visible flow.
+- Keep code, tests, IDEA.md, README, API descriptions, and docs synchronized.
 
 ## Key rules summary
 
-- Preserve user work and keep changes scoped to Casad.
-- Track unfinished implementation in `TODO.AI.md`; never use it for defects in AI.md itself.
+- Track unfinished product implementation in `TODO.AI.md`; record only contradictions within AI.md in the designated template-issues file.
+- Forms and workflows must be complete, secure, and tested; successful compilation is not the definition of done.
 
 For complete details, see AI.md PART 0, 1.

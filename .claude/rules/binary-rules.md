@@ -4,19 +4,21 @@
 
 ## CRITICAL - NEVER DO
 
-- Never build or run Rust binaries directly on the host; use the specified Docker toolchain or test container.
-- Never make the CLI or agent a domain authentication provider or give the agent unrestricted remote execution.
-- Never leak tokens, credentials, or private data through command output.
+- Never build or execute Rust binaries on the host; use the specified isolated toolchain.
+- Never hand-roll primary argument parsing or alter the prescribed server command/flag set.
+- Never make the CLI or agent a domain authentication provider; never give the agent remote shell or arbitrary task execution.
+- Never print tokens, credentials, or private data, including in debug/status output.
 
 ## CRITICAL - ALWAYS DO
 
-- Use Clap for argument parsing and honor the exact binary names and flags in AI.md.
-- Preserve distinct server, CLI, and agent responsibilities and target matrices.
-- Provide useful `--help` and `--version` behavior without requiring privileges.
+- Use Clap derive, actual executable names for display, and stable project identifiers for paths and User-Agent values.
+- Honor `NO_COLOR`, TTY and `TERM=dumb` rules, stdout/stderr contracts, and documented exit codes in every binary.
+- Implement the client as required and the agent only for projects whose product requires it; support the exact platform matrices.
+- Keep `--status` local-only: query health/SCM as specified and never contact the release service.
 
 ## Key rules summary
 
-- The server runs/builds/releases for BSD and Linux only, per SPEC.md.
-- CLI and agent follow AI.md Part 33 supported targets; native domain login remains platform-owned.
+- The server builds/releases on Linux and BSD per AI.md; client and agent target the Part 33 matrix.
+- The client handles token precedence, secure credential files, revoked credentials, cluster failover, and server-following updates.
 
 For complete details, see AI.md PART 7, 8, 33.

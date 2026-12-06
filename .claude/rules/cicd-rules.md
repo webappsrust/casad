@@ -4,19 +4,21 @@
 
 ## CRITICAL - NEVER DO
 
-- Never use Dependabot or unpinned third-party actions.
-- Never allow secret scanning, vulnerability scanning, or workflow-policy failures to pass silently.
-- Never claim completion before checking the real CI run after a push.
+- Never use Dependabot or unpinned third-party actions; never loosen workflow permissions or expose write secrets to untrusted PR code.
+- Never allow secret-scan, vulnerability, or workflow-policy failures to pass silently.
+- Never claim completion before checking the actual provider CI run after a push.
+- Never trigger release publishing without the required branch/tag and integrity preflight.
 
 ## CRITICAL - ALWAYS DO
 
-- Maintain equivalent build, test, security, release, and toolchain workflows for all required providers.
-- Use Renovate, least-privilege workflow permissions, and required image/action pinning.
-- Run workflow policy checks before adding or changing provider workflows.
+- Ship all required provider workflows with equivalent build, test, security, release, and toolchain checks.
+- Use Renovate, least-privilege permissions, immutable action pins, safe checkout behavior, and clear failure messages.
+- Run workflow validation and security policy checks when provider files change.
+- After pushing, inspect CI, fix failures, and verify the resulting run before reporting completion.
 
 ## Key rules summary
 
-- GitHub is this repository's detected provider; still maintain the required multi-provider files.
-- Verify triggered CI after every push and fix failures before reporting completion.
+- GitHub is the detected remote provider, while GitLab, Gitea, Forgejo, and Jenkins files remain required.
+- Release artifacts need checksums, release notes, SBOM, and supported provenance/attestation; never fake signing or attestations.
 
 For complete details, see AI.md PART 28.
