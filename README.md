@@ -29,7 +29,7 @@ Casad is an open-source, self-hosted replacement for an organization's identity,
 - A `--status` check for the local health endpoint and a configurable URL path prefix with `--baseurl`.
 - The companion CLI implements API request, interactive terminal, setup/login, configuration, update, and shell completion flows. Native GUI and project-specific user/org discovery remain incomplete. The server lacks `/api/autodiscover`, so requests and setup cannot yet connect to this server end to end.
 - The companion agent provides registration, status, connection testing, health metrics, buffering, checksum-verified updates, and shared shell integration. Server-side enrollment/reporting APIs and the complete IDEA.md inventory and security-event collection remain incomplete.
-- `make test` runs the Docker-based Linux musl binary and HTTP smoke checks in `tests/run_tests.sh`; the required Rust image currently fails to build Askama proc macros, as recorded in the parent `TODO.SERVER.md`.
+- `make test` runs shell checks, Rust formatting/lint/dependency checks, all target tests, coverage enforcement, and the Docker-based Linux musl binary and HTTP smoke checks in `tests/run_tests.sh`.
 
 ## Production
 
@@ -41,7 +41,7 @@ The `casad-cli` and `casad-agent` binaries have operational client-side flows, b
 
 ## Configuration
 
-The server reads `server.yml`, ordered YAML files in `server.d/`, and `secrets.yml` from its configuration directory. On first run it creates `server.yml` with the chosen port. The default listen address is `[::]`; the default port is a random available port from `64000` through `64999` on a host and `80` in an application container. `--address` and `--port` override the files; `LISTEN` and `PORT` provide deployment overrides. `--config`, `--data`, `--cache`, `--log`, `--backup`, and `--baseurl` set their corresponding paths or route prefix. Local SQLite stores and initial schemas are created, but application features do not yet persist data in them. Remote databases, production logging, backups, services, authentication, and administration described in [AI.md](AI.md) are not implemented yet.
+The server reads `server.yml`, ordered YAML files in `server.d/`, and `secrets.yml` from its configuration directory. On first run it creates `server.yml` with the configured port; per-start `--port` and `PORT` overrides are not persisted. The default listen address is `[::]`; the default port is a random available port from `64000` through `64999` on a host and `80` in an application container. `--address` and `--port` override the files; `LISTEN` and `PORT` provide deployment overrides. `--config`, `--data`, `--cache`, `--log`, `--backup`, and `--baseurl` set their corresponding paths or route prefix. Local SQLite stores and initial schemas are created, but application features do not yet persist data in them. Remote databases, production logging, backups, services, authentication, and administration described in [AI.md](AI.md) are not implemented yet.
 
 ## API
 

@@ -40,9 +40,11 @@ The server does not currently watch files for reloads or rewrite existing
 configuration files, except that it initializes the operator token in
 `secrets.yml` on normal startup.
 
-On first server startup, Casad creates `server.yml` with the selected port and
-listen address. The file is created with owner-only permissions on Unix. A
-`--status` check does not create the configuration directory or file.
+On first server startup, Casad creates `server.yml` with the configured port
+and listen address. Per-start `--port` and `PORT` overrides bind the listener
+without being written to the file. The file is created with owner-only
+permissions on Unix. A `--status` check does not create the configuration
+directory or file.
 
 ## Operator token
 
@@ -69,6 +71,7 @@ server:
   mode: production
   api_version: v1
   baseurl: /
+  public_origin: ""
   timeout: 30
   tor:
     expose: false
@@ -105,6 +108,21 @@ characters are rejected.
 by versioned API routes, for example `/api/v2/server/healthz`. It cannot contain
 a slash or path traversal; invalid values are ignored with a warning.
 
+`server.public_origin` defaults to empty and is configured in `server.yml` or a
+`server.d/` drop-in; there is no `PUBLIC_ORIGIN` environment variable. A set
+value must be an absolute origin with a scheme, host, and optional port, without
+a path, query, fragment, or user information. Clearnet origins require HTTPS;
+HTTP is allowed only for loopback, private, or overlay hosts. Invalid values are
+ignored with a warning. The server currently uses this setting for MCP origin
+checks; the URL resolver and admin setting page are not implemented yet.
+
+At router startup, comma-separated `DOMAIN` entries are normalized once: an
+`http://` or `https://` prefix, path, query, fragment, numeric port, and trailing
+dot are removed, and the host is lowercased. Changed entries are logged,
+duplicates collapse, and invalid entries are skipped with one warning. The
+current server uses these normalized hosts for HTTPS MCP origin checks; the
+complete listener-aware URL and own-origin resolver is not implemented yet.
+
 Request limits default to a 10 MB body, a CPU-scaled active-request count, 30
 second read and write timeouts, and a 120 second idle timeout. Size and duration
 overrides require units, for example `10MB` and `30s`.
@@ -121,6 +139,7 @@ the application.
 | Listen port | `PORT` | `--port` | Flag, environment, file, default |
 | Run mode | `MODE` | `--mode` | Flag, environment, file, default |
 | Debug output | `DEBUG` | `--debug` | Flag, environment, `MODE=debug`, off |
+| Domain hosts | `DOMAIN` | — | Environment, for MCP origin checks |
 | Config directory | `CONFIG_DIR` | `--config` | Flag, environment, platform default |
 | Data directory | `DATA_DIR` | `--data` | Flag, environment, platform default |
 | Cache directory | `CACHE_DIR` | `--cache` | Flag, environment, platform default |

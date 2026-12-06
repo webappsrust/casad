@@ -35,9 +35,9 @@ basic configuration loading; startup directory selection; and initialization
 of separate SQLite databases with starter schemas. Application features do
 not yet persist data in those databases. TLS, service-manager integration,
 privilege dropping, authentication, backups, packages, and production
-installation are still under implementation. The `make test` gate currently
-stops when the maintained Rust image cannot compile Askama proc macros; the
-AI.md toolchain defect is recorded in the parent `TODO.SERVER.md`.
+installation are still under implementation. The `make test` gate runs shell
+checks, Rust formatting and linting, dependency checks, all target tests,
+coverage enforcement, and container-based binary and HTTP smoke checks.
 
 The companion CLI and agent binaries have client-side request, setup, health,
 telemetry, buffering, and update flows, but the server-side APIs they require

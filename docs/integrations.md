@@ -17,11 +17,15 @@ and the server's `/server/help/mcp` page for the current connection details.
 Every MCP request requires the Server Admin Bearer token. The current service
 does not support user, organization, or scoped tokens, and it does not treat
 browser cookies as authentication. An `Origin` is accepted when it exactly
-matches a configured non-wildcard `web.cors` entry, or when it is an HTTPS
-origin for a `DOMAIN` host that matches the request `Host`. The wildcard CORS
-default does not authorize MCP origins. Safe request-origin resolution through
-trusted proxies, per-operation rate limiting, audit attribution, and the full
-IDEA.md API-derived tool catalog are not implemented.
+matches a configured non-wildcard `web.cors` entry or `server.public_origin`, or
+when it is an HTTPS origin for a normalized `DOMAIN` host. `DOMAIN` entries are
+cleaned once at router startup: the scheme, path, query, fragment, numeric port,
+and trailing dot are removed, and the host is lowercased. MCP origin checks
+never compare an `Origin` with the request `Host`; the wildcard CORS default
+does not authorize MCP origins. Listener-aware scheme selection, own-origin
+resolution through trusted proxies and local interface addresses, per-operation
+rate limiting, audit attribution, and the full IDEA.md API-derived tool catalog
+are not implemented.
 
 ## Other protocols and providers
 
