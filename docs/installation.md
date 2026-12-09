@@ -1,9 +1,12 @@
 # Installation
 
-Casad does not yet have a production installation path or a published release.
-The current server does not provide domain authentication, persistence,
-administration, or the infrastructure services required by IDEA.md. Do not use
-this build for organization identity or production infrastructure.
+Casad does not yet have a supported production installation path or a published
+release. Domain authentication and the infrastructure services required by
+IDEA.md are not implemented. The server persists current agent enrollment,
+policy, and report data in local SQLite databases and provides limited agent
+administration, but product-wide identity and infrastructure persistence is
+incomplete. Do not use this build for organization identity or production
+infrastructure.
 
 ## Development verification
 

@@ -1,6 +1,6 @@
 # API
 
-The current server implements the public homepage, About, Help and MCP help pages, a partial Streamable HTTP MCP endpoint, Privacy, built-in Terms and security disclosure policy pages, the configured DPO contact page, guest theme preferences, and health endpoints. The product route inventory is in [IDEA.md](https://github.com/webappsrust/casad/blob/main/IDEA.md#api-routes); those routes are not yet available unless listed below.
+The current server implements the public pages, guest preferences, health endpoints, unauthenticated server autodiscovery, agent APIs, and protected agent administration pages listed below. The product route inventory is in [IDEA.md](https://github.com/webappsrust/casad/blob/main/IDEA.md#api-routes); other routes remain unavailable.
 
 | Method | Route | Purpose |
 |--------|-------|---------|
@@ -8,9 +8,32 @@ The current server implements the public homepage, About, Help and MCP help page
 | `GET` | `/server` | Permanent redirect to `/server/about` (includes any configured base URL) |
 | `GET` | `/server/about` | Project description and implementation state from IDEA.md |
 | `GET` | `/api/{api_version}/server/about` | Structured About content in a standard `{ok, data}` JSON envelope or plain text |
+| `GET` | `/api/autodiscover` | Unversioned public discovery document with project/API versions, public origins, exposed overlay addresses, and checksum-verified CLI/agent release metadata |
+| `GET` | `/api/{api_version}/cli/binaries/{filename}` | Stream a checksum-verified CLI release asset; public by default, or requires a Server Admin bearer token when `cli.binary_download.require_auth` is enabled |
 | `GET` | `/api/{api_version}/server/auth/check` | Validates the operator Bearer token and returns `{ "kind": "operator" }`; invalid or missing tokens return `401` with `WWW-Authenticate: Bearer` |
+| `GET` | `/api/{api_version}/server/{admin_path}/agents` | List agents visible to the Server Admin |
+| `POST` | `/api/{api_version}/server/{admin_path}/agents` | Create an agent enrollment token and return it once |
+| `POST` | `/api/{api_version}/server/{admin_path}/agents/register` | Registers an agent using an owner-scoped agent token and returns its agent identity and signing key |
+| `POST` | `/api/{api_version}/server/{admin_path}/agents/heartbeat` | Authenticated agent heartbeat |
+| `POST` | `/api/{api_version}/server/{admin_path}/agents/report` | Authenticated, bounded telemetry report submission |
+| `GET` | `/api/{api_version}/server/{admin_path}/agents/policy` | Authenticated retrieval of signed agent instructions |
+| `GET` | `/api/{api_version}/server/{admin_path}/agents/agent/binaries/{filename}` | Stream a checksum-verified agent release asset using its registered agent token |
+| `GET` | `/api/{api_version}/server/{admin_path}/agents/{agent_id}` | Read an agent visible to the Server Admin |
+| `PATCH` | `/api/{api_version}/server/{admin_path}/agents/{agent_id}` | Update agent tags or issue a signed collection policy |
+| `DELETE` | `/api/{api_version}/server/{admin_path}/agents/{agent_id}` | Remove an agent and its stored state |
+| `POST` | `/api/{api_version}/server/{admin_path}/agents/{agent_id}/token` | Regenerate the agent token and return it once |
+| `GET` | `/api/{api_version}/server/{admin_path}/agents/{agent_id}/metrics` | Read bounded recent agent metrics |
+| `GET` | `/server/{admin_path}/agents` | Protected agent administration list |
+| `GET` | `/server/{admin_path}/agents/add` | Protected agent enrollment form |
+| `POST` | `/server/{admin_path}/agents` | CSRF-protected agent enrollment-token creation |
+| `GET` | `/server/{admin_path}/agents/{agent_id}` | Protected agent detail and collection-policy form |
+| `POST` | `/server/{admin_path}/agents/{agent_id}/tags` | CSRF-protected agent-tag update |
+| `POST` | `/server/{admin_path}/agents/{agent_id}/policy` | CSRF-protected signed collection-policy issuance |
+| `POST` | `/server/{admin_path}/agents/{agent_id}/token` | CSRF-protected token regeneration |
+| `POST` | `/server/{admin_path}/agents/{agent_id}/remove` | CSRF-protected agent removal after confirmation |
 | `GET` | `/server/help` | Operational help for the current implementation and available health endpoints |
-| `GET` | `/server/help/mcp` | MCP connection instructions and current implementation availability |
+| `GET` | `/server/help/mcp` | MCP connection instructions with registry-backed tools |
+| `GET` | `/api/{api_version}/server/help/mcp` | MCP URL, aliases, authentication scheme, registered tools, and project Markdown |
 | `POST` | `/api/{api_version}/server/mcp` | Streamable HTTP MCP endpoint (protocol revision `2026-07-28`) |
 | `POST` | `/api/mcp` | Direct alias for the current-version MCP endpoint |
 | `POST` | `/mcp` | Root MCP alias |
@@ -40,7 +63,13 @@ The current server implements the public homepage, About, Help and MCP help page
 | `GET` | `/api/healthz` | Unversioned health alias |
 | `GET` | `/api/healthz.txt` | Unversioned plain-text alias |
 
-Unmatched browser paths return a themed HTML `404`; unmatched `/api/**` paths return the canonical `{ "ok": false, "error": "NOT_FOUND", "message": "..." }` response. Server-side panics are recovered into a safe `500` response. The token-check and MCP routes accept only the built-in operator Bearer token. Other product authentication and validation are not implemented.
+Unmatched browser paths return a themed HTML `404`; unmatched `/api/**` paths return the canonical `{ "ok": false, "error": "NOT_FOUND", "message": "..." }` response. Server-side panics are recovered into a safe `500` response. Agent APIs require owner-scoped agent credentials; administration pages require a Server Admin session. The token-check and MCP routes accept only the built-in operator Bearer token.
+
+The operator provisions CLI release files in `{data_dir}/cli/` (or the configured
+`cli.binary_download.dir`) and agent release files in `{data_dir}/agent/`.
+Each directory contains its binary files, one `version.txt`, and a standard
+`sha256.txt` manifest. Discovery and downloads re-check each file's hash;
+missing, invalid, oversized, or mismatched assets are omitted or return 404.
 
 The MCP endpoint is mounted at all three paths above. It requires an
 `Authorization: Bearer` credential on every request, ignores cookies, rejects
@@ -49,9 +78,10 @@ legacy `initialize` handshakes, and accepts protocol revision `2026-07-28`.
 the shared API catalog. The current token validator accepts only the Server
 Admin `adm_` token; user, organization, and scoped token types are not yet
 implemented. Current MCP origin checks accept exact explicit `web.cors`
-entries, or HTTPS `DOMAIN` origins when the origin authority matches the
-request `Host`; the wildcard CORS fallback does not authorize MCP origins.
-Request-origin resolution from trusted-proxy context is not implemented yet.
+entries, a validated `server.public_origin`, or HTTPS origins for normalized
+`DOMAIN` hosts. It never treats a match with the request `Host` as proof that
+an origin is trusted. Listener-aware scheme selection, trusted-proxy origin
+learning, and local-interface own-origin resolution are not implemented yet.
 The catalog and tool set do not yet cover the full IDEA.md API
 inventory, and OpenAPI/GraphQL generation, full MCP middleware parity, and
 operation-level rate limiting and audit attribution remain unfinished.

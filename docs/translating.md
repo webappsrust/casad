@@ -7,11 +7,12 @@ for the six required languages. The server resolves request language from
 `?lang=`, the `lang` cookie, `Accept-Language`, and the configured default,
 serves `/locales/{lang}.json`, and renders the integrated page shell with the
 selected `lang` and text direction. The CLI and agent send
-`Accept-Language` on requests. The interactive copy on the server preferences
-pages and shared error messages use the locale catalogs. Shared navigation,
-other page copy, API responses, JavaScript, command output, prompts, and help
-text remain mostly English, so the catalogs and language preference do not
-yet mean the application is fully translated.
+`Accept-Language` on requests. The preferences pages, shared navigation and
+footer, homepage and About labels, health-section labels, privacy controls, and
+shared error messages use the locale catalogs. Other page content, API
+responses, JavaScript, command output, prompts, and help text remain mostly
+English, so the catalogs and language preference do not yet mean the
+application is fully translated.
 
 ## Required locale set
 

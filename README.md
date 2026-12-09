@@ -1,13 +1,14 @@
 # Casad
 
 [![CI](https://github.com/webappsrust/casad/actions/workflows/ci.yml/badge.svg)](https://github.com/webappsrust/casad/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-0.1.0-blue)](Cargo.toml)
+[![Release](https://img.shields.io/github/v/release/webappsrust/casad)](https://github.com/webappsrust/casad/releases)
 [![License](https://img.shields.io/github/license/webappsrust/casad)](LICENSE.md)
 
 ## About
 
 Casad is an open-source, self-hosted replacement for an organization's identity, directory, DNS, email, collaboration, and core IT infrastructure. The server targets Linux and BSD; its companion CLI and telemetry agent are intended to support the platforms listed in [IDEA.md](IDEA.md).
 
-**Implementation status:** the server currently provides a public homepage, About, Help, Privacy, Terms, DPO contact, security disclosure policy, guest preferences and sync, public health endpoints, and initial configuration and startup foundations. It creates SQLite databases and starter schemas, but application data is not yet persisted and the planned authentication, administration, user pages, infrastructure services, and production installation path are incomplete. Do not use it for production identity or infrastructure.
+**Implementation status:** the server provides public pages and health endpoints, guest preferences and sync, agent registration/heartbeat/reporting, signed collection-policy delivery, and protected agent administration pages. The broader identity, user, infrastructure, and production installation scope remains incomplete; do not use it for production identity or infrastructure.
 
 ## Features
 
@@ -27,9 +28,9 @@ Casad is an open-source, self-hosted replacement for an organization's identity,
 - First-run configuration and platform-aware config, data, cache, log, database, and backup directory selection.
 - Separate owner-restricted SQLite server and user databases with WAL mode, serialized writes, health probes, and idempotent starter schemas.
 - A `--status` check for the local health endpoint and a configurable URL path prefix with `--baseurl`.
-- The companion CLI implements API request, interactive terminal, setup/login, configuration, update, and shell completion flows. Native GUI and project-specific user/org discovery remain incomplete. The server lacks `/api/autodiscover`, so requests and setup cannot yet connect to this server end to end.
-- The companion agent provides registration, status, connection testing, health metrics, buffering, checksum-verified updates, and shared shell integration. Server-side enrollment/reporting APIs and the complete IDEA.md inventory and security-event collection remain incomplete.
-- `make test` runs shell checks, Rust formatting/lint/dependency checks, all target tests, coverage enforcement, and the Docker-based Linux musl binary and HTTP smoke checks in `tests/run_tests.sh`.
+- The companion CLI implements API request, interactive terminal, setup/login, configuration, update, and shell completion flows. The public `/api/autodiscover` endpoint identifies the server and publishes checksummed release metadata for operator-provisioned CLI and agent binaries; account authentication, native GUI, and project-specific user/org discovery remain incomplete.
+- The companion agent provides registration, status, connection testing, health metrics, buffering, checksum-verified updates, and shared shell integration. The server implements enrollment, reporting, signed policy delivery, and protected agent administration. Package, service, certificate, firewall, and security-event collection remain unavailable.
+- `make test` runs shell checks, Rust formatting/lint/dependency checks, all target tests, coverage enforcement, and the Docker-based Linux musl binary and HTTP smoke checks in `tests/run_tests.sh`. If the matching local image from `make docker` exists, the test also starts it and checks its health endpoint.
 
 ## Production
 
@@ -37,7 +38,7 @@ Casad does not yet have a production installation path or published release. Do 
 
 ## Client
 
-The `casad-cli` and `casad-agent` binaries have operational client-side flows, but they depend on server APIs that are not yet implemented. The CLI supports `request METHOD PATH [JSON]`, interactive terminal setup/login/status, API-token configuration, update checks, and shell completions. The agent supports enrollment, status, connection tests, health-metric reporting, offline buffering, and verified updates. Native desktop GUI support, server-side agent APIs, complete asset inventory, and security-event reporting are unfinished; these binaries are not production-ready.
+The `casad-cli` and `casad-agent` binaries provide client-side flows. The CLI supports `request METHOD PATH [JSON]`, interactive terminal setup/login/status, API-token configuration, update checks, and shell completions; automatic profile selection, account authentication, binary update manifests, and native desktop GUI support remain incomplete. The agent supports enrollment, status, connection tests, health-metric reporting, offline buffering, verified updates, and signed declarative collection-policy validation/application. Server agent APIs and administration pages are available. Unix filesystem collection is limited to metadata from locally approved directories. Package/service/certificate/firewall inventory and security-event reporting are unfinished; these binaries are not production-ready.
 
 ## Configuration
 

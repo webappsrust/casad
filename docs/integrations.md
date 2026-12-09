@@ -29,9 +29,19 @@ are not implemented.
 
 ## Other protocols and providers
 
-No external identity federation, native client association, autodiscovery,
-webhook, mail, DNS, or device-management integration is currently available.
-The server also lacks the CLI autodiscovery and agent enrollment/reporting
-APIs, so those clients cannot yet complete their workflows against this
-server. Implemented integrations will be documented here with protocol,
-supported versions, configuration, trust boundaries, and failure behavior.
+No external identity federation, native client association, webhook, mail,
+DNS, or device-management integration is currently available. The public
+`/api/autodiscover` endpoint provides server and API version metadata, public
+origins, exposed overlay addresses, update requirements, and checksummed CLI
+and agent release manifests. Operators provision the files under
+`{data_dir}/cli/` and `{data_dir}/agent/`; the server validates the manifest
+and file hash before publishing or serving a binary. CLI downloads are public
+unless `cli.binary_download.require_auth` is enabled. Agent downloads require
+the registered agent token.
+The first-party agent enrollment, heartbeat, report, and signed-policy APIs
+are implemented, and the Server Admin agent pages can issue credentials and
+manage collection policies. Account-auth APIs remain unavailable, so the
+companion CLI's login workflow does not complete end to end with this server.
+The agent can connect when given an explicit server URL and enrollment token.
+Implemented integrations will be documented here with protocol, supported
+versions, configuration, trust boundaries, and failure behavior.

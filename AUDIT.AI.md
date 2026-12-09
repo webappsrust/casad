@@ -12,12 +12,10 @@ Started: 2026-12-06
 ## Pass 3: Logic
 
 - [ ] Agent reports do not include package inventory, service/update state, certificate metadata, firewall posture, or security events required by IDEA.md; `collect_sample` in `src/agent/main.rs` currently emits metrics and a partial host inventory (IDEA.md:37-38, AI.md:37761-37768).
-- [ ] Agent cluster discovery and connection paths depend on `/api/autodiscover`, but the server route is not implemented, so the agent cannot validate that a configured URL belongs to Casad before using it (AI.md:62708, src/agent/main.rs:published_agent).
 
 ## Pass 4: Documentation
 
-- [ ] Current public pages render hardcoded English copy rather than translation keys, contrary to AI.md Part 31's requirement that every human-readable string be translatable (AI.md:55045 onward; `src/server/templates/pages/preferences.html`, `health.html`, `server_info.html`, `about.html`, `error.html`, and the public shell). Full localization remains unimplemented and is tracked in `TODO.AI.md`.
-- [ ] The DPO page links to `/server/security` when no contact is configured, but no matching page route exists (`src/pages/server_info.rs::dpo`, `src/routes.rs:89-93`); the link currently resolves to the themed 404. The reporting page/intake remains tracked in `TODO.AI.md`.
+- [ ] Public navigation/footer, homepage, About, health, error labels, and privacy consent controls now use locale keys across all six shipped languages. IDEA-sourced descriptions, server-info page copy, and other product-page text still need full localization (AI.md:55045 onward; `src/pages/`, `src/server/templates/pages/`, `src/common/i18n/locales/`). The remaining work is tracked in `TODO.AI.md`.
 
 ## Pass 5: Spec Compliance
 

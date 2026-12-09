@@ -6,7 +6,7 @@ Casad is a self-hosted domain identity and infrastructure platform for Linux and
 
 The public Help page at `/server/help` documents the current health interfaces, available pages, maintenance responses, and production-readiness limit; `/api/{api_version}/server/help` returns the same structured content (`v1` by default). Guest theme and language preferences, consent controls, reset, and stateless sync are available under `/server/preferences`; browser writes use CSRF and same-origin checks.
 
-The current Rust server renders the IDEA-sourced homepage and About page, a privacy policy and JSON mirror populated from available settings, built-in Terms and coordinated-disclosure policy content, a configured DPO contact page and JSON API, public health endpoints in HTML, JSON, and plain text, limited layered YAML configuration, initial local SQLite server and user stores, and a partial Streamable HTTP MCP service with seven registered public read tools. MCP currently accepts only the operator Bearer token; account and scoped-token authentication, the complete route-derived tool catalog, OpenAPI and llms.txt generation, and rate-limit/audit parity remain unfinished. Basic cookie-consent and CCPA actions exist; policy administration and full settings validation remain unfinished. The DPO contact uses `server.contact.dpo.*`, falls back only to the public general contact, and never exposes the admin address. The DPO API returns `privacy_url: null` because safe per-request origin resolution is not implemented yet. The companion CLI has request, setup/login, terminal UI, update-check, configuration, and shell-completion flows; the agent has enrollment, health-metric, buffering, and update flows. The server does not yet expose `/api/autodiscover` or the required agent endpoints, so neither companion currently works end to end with this server. The health endpoints report maintenance while cache, disk, and scheduler checks are unavailable. The server `--status` command checks local health. Application persistence, administration, the rest of the page inventory, infrastructure integrations, and production installation are not implemented, so this build is not suitable for production use. Remaining implementation is tracked in [TODO.AI.md](https://github.com/webappsrust/casad/blob/main/TODO.AI.md).
+The current Rust server renders public pages and health endpoints, layered configuration, local SQLite stores, and a partial Streamable HTTP MCP service. It also implements agent enrollment, heartbeat and report APIs, signed collection-policy delivery, protected agent administration pages, and public `/api/autodiscover` metadata. MCP currently accepts only the operator Bearer token; account and scoped-token authentication, the complete route-derived tool catalog, OpenAPI and llms.txt generation, and rate-limit/audit parity remain unfinished. The DPO API returns `privacy_url: null` because safe per-request origin resolution is not implemented yet. The companion CLI has request, setup/login, terminal UI, update-check, configuration, and shell-completion flows; binary update manifests and account authentication remain incomplete. The agent supports bounded Unix filesystem metadata collection from locally approved directories; other listed telemetry sources remain unavailable. The health endpoints report maintenance while cache, disk, and scheduler checks are unavailable. The server `--status` command checks local health. The rest of the product page inventory, infrastructure integrations, and production installation are not implemented, so this build is not suitable for production use. Remaining implementation is tracked in [TODO.AI.md](https://github.com/webappsrust/casad/blob/main/TODO.AI.md).
 
 ## Product scope
 
@@ -26,8 +26,8 @@ or start a production service.
 - Guest theme and language preferences, consent controls, reset, and stateless sync; web writes use CSRF and same-origin validation.
 - Public health endpoints in HTML, JSON, and plain text.
 - Layered YAML configuration and separate local SQLite stores.
-- Companion CLI and telemetry-agent client flows; server-side APIs remain
-  incomplete, so neither binary currently works end to end with this server.
+- Companion CLI flows and telemetry-agent enrollment/report/policy APIs; general
+  account discovery and authentication remain incomplete.
 
 ## Documentation
 
@@ -44,7 +44,6 @@ or start a production service.
 ## Links
 
 - [Source repository](https://github.com/webappsrust/casad)
-- [ReadTheDocs site](https://webappsrust-casad.readthedocs.io)
 
 ## License
 

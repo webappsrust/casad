@@ -172,9 +172,10 @@ The CLI uses a separate `cli.yml` file. Its default location is
 profile file. Interactive setup and login save a server URL and API token only
 after discovery and authentication checks pass. The file is created with
 owner-only permissions on Unix, and the CLI refuses to use a cached token when
-its file permissions are too broad. The current server lacks the required
-autodiscovery endpoint, so these flows cannot currently save a server profile
-against this project server.
+its file permissions are too broad. The server's `/api/autodiscover` endpoint
+provides project, API-version, origin, and update-requirement metadata. Account
+authentication remains unavailable, so login cannot complete against this
+project server.
 
 Currently implemented CLI settings include `server.primary`, `server.cluster`,
 `server.timeout`, `server.retry`, `server.retry_delay`, `auth.token`,

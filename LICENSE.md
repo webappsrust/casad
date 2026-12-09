@@ -33,6 +33,7 @@ This software includes the following third-party Rust dependencies. The license 
 | alloc-no-stdlib | 3.0.0 | BSD-3-Clause | Copyright (c) 2016 Dropbox, Inc. |
 | alloc-stdlib | 0.3.0 | BSD-3-Clause | No explicit copyright notice in the crate license or notice files |
 | allocator-api2 | 0.2.22 | MIT OR Apache-2.0 | No explicit copyright notice in the crate license or notice files |
+| ammonia | 4.2.6 | MIT OR Apache-2.0 | Copyright (c) 2015-2022 the ammonia Developers |
 | annotate-snippets | 0.12.18 | MIT OR Apache-2.0 | Copyright Individual contributors; Copyright (c) Individual contributors |
 | anstream | 1.0.1 | MIT OR Apache-2.0 | Copyright Individual contributors; Copyright (c) Individual contributors |
 | anstyle | 1.0.15 | MIT OR Apache-2.0 | Copyright (c) Individual contributors |
@@ -75,6 +76,7 @@ This software includes the following third-party Rust dependencies. The license 
 | clap_lex | 1.1.2 | MIT OR Apache-2.0 | Copyright Individual contributors; Copyright (c) Individual contributors |
 | colorchoice | 1.0.6 | MIT OR Apache-2.0 | Copyright (c) Individual contributors |
 | compact_str | 0.9.1 | MIT | Copyright (c) 2021 Parker Timmerman |
+| cssparser | 0.38.0 | MPL-2.0 | No explicit copyright notice in the crate license or notice files |
 | compression-codecs | 0.4.49 | MIT OR Apache-2.0 | Copyright (c) 2018 the rustasync developers |
 | compression-core | 0.4.34 | MIT OR Apache-2.0 | Copyright (c) 2018 the rustasync developers |
 | const-oid | 0.10.3 | Apache-2.0 OR MIT | Copyright (c) 2020-2026 The RustCrypto Project Developers |
@@ -94,6 +96,8 @@ This software includes the following third-party Rust dependencies. The license 
 | darling | 0.24.1 | MIT | Copyright (c) 2017 Ted Driggs |
 | darling_core | 0.24.1 | MIT | Copyright (c) 2017 Ted Driggs |
 | darling_macro | 0.24.1 | MIT | Copyright (c) 2017 Ted Driggs |
+| dtoa | 1.0.11 | MIT OR Apache-2.0 | No explicit copyright notice in the crate license or notice files |
+| dtoa-short | 0.3.5 | MPL-2.0 | No explicit copyright notice in the crate license or notice files |
 | data-encoding | 2.11.1 | MIT | Copyright (c) 2015-2020 Julien Cretin; Copyright (c) 2017-2020 Google Inc. |
 | deranged | 0.5.9 | MIT OR Apache-2.0 | Copyright 2024 Jacob Pratt et al.; Copyright (c) 2024 Jacob Pratt et al. |
 | derive_more | 2.1.1 | MIT | Copyright (c) 2016 Jelte Fennema |
@@ -359,6 +363,28 @@ This software includes the following third-party Rust dependencies. The license 
 | windows-sys | 0.61.2 | MIT OR Apache-2.0 | Copyright (c) Microsoft Corporation. |
 | windows-targets | 0.52.6 | MIT OR Apache-2.0 | Copyright (c) Microsoft Corporation. |
 | windows-threading | 0.2.1 | MIT OR Apache-2.0 | Copyright (c) Microsoft Corporation. |
+| ammonia | 4.2.6 | MIT OR Apache-2.0 | Copyright (c) 2015-2022 the ammonia Developers |
+| cssparser | 0.38.0 | MPL-2.0 | No explicit copyright notice in the crate license or notice files |
+| dtoa | 1.0.11 | MIT OR Apache-2.0 | No explicit copyright notice in the crate license or notice files |
+| dtoa-short | 0.3.5 | MPL-2.0 | No explicit copyright notice in the crate license or notice files |
+| fastrand | 2.5.0 | Apache-2.0 OR MIT | Copyright (c) 2022 The fastrand Developers |
+| getopts | 0.2.24 | MIT OR Apache-2.0 | Copyright (c) 2014 The Rust Project Developers |
+| html5ever | 0.40.1 | MIT OR Apache-2.0 | Copyright (c) 2014 The html5ever Project Developers |
+| maplit | 1.0.2 | MIT/Apache-2.0 | Copyright (c) 2015 |
+| markup5ever | 0.40.0 | MIT OR Apache-2.0 | Copyright (c) 2014 The html5ever Project Developers |
+| new_debug_unreachable | 1.0.6 | MIT | Copyright (c) 2015 Jonathan Reem |
+| phf | 0.14.0 | MIT | Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi |
+| phf_codegen | 0.14.0 | MIT | Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi |
+| phf_generator | 0.14.0 | MIT | Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi |
+| phf_shared | 0.14.0 | MIT | Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi |
+| precomputed-hash | 0.1.1 | MIT | Copyright (c) 2017 Emilio Cobos Álvarez |
+| pulldown-cmark | 0.13.6 | MIT | Copyright 2015 Google Inc. |
+| pulldown-cmark-escape | 0.11.0 | MIT | Copyright 2015 Google Inc. |
+| siphasher | 1.0.4 | MIT OR Apache-2.0 | No explicit copyright notice in the crate license or notice files |
+| string_cache | 0.11.0 | MIT OR Apache-2.0 | Copyright (c) 2012-2013 Mozilla Foundation |
+| string_cache_codegen | 0.11.2 | MIT OR Apache-2.0 | Copyright (c) 2012-2013 Mozilla Foundation |
+| tendril | 0.5.1 | MIT OR Apache-2.0 | Copyright (c) 2015 Keegan McAllister |
+| web_atoms | 0.3.0 | MIT OR Apache-2.0 | Copyright (c) 2014 The html5ever Project Developers |
 | windows_aarch64_gnullvm | 0.52.6 | MIT OR Apache-2.0 | Copyright (c) Microsoft Corporation. |
 | windows_aarch64_msvc | 0.52.6 | MIT OR Apache-2.0 | Copyright (c) Microsoft Corporation. |
 | windows_i686_gnu | 0.52.6 | MIT OR Apache-2.0 | Copyright (c) Microsoft Corporation. |
