@@ -18,10 +18,23 @@ uses the platform default:
 | macOS user install | `~/Library/Application Support/webappsrust/casad` |
 | BSD system install | `/usr/local/etc/webappsrust/casad` |
 | BSD user install | `~/.config/webappsrust/casad` |
-| Windows | `%APPDATA%\webappsrust\casad` |
+| Windows user process | `%APPDATA%\webappsrust\casad` |
+| Windows Administrator | `%ProgramData%\webappsrust\casad` |
 
 Relative paths are resolved from the current working directory. Paths containing
 control characters or a parent-directory component are rejected.
+
+The server uses separate data, cache, and log roots. Windows defaults depend on
+whether the process is running with an Administrator token:
+
+| Windows process | Data | Cache | Logs | Backup fallback |
+|-----------------|------|-------|------|-----------------|
+| Administrator | `%ProgramData%\webappsrust\casad\data` | `%ProgramData%\webappsrust\casad\cache` | `%ProgramData%\webappsrust\casad\logs` | `%ProgramData%\webappsrust\casad\data\backup` |
+| User | `%LocalAppData%\webappsrust\casad` | `%LocalAppData%\webappsrust\casad\cache` | `%LocalAppData%\webappsrust\casad\logs` | `%LocalAppData%\Backups\webappsrust\casad` |
+
+When `%ProgramData%\Backups\webappsrust\casad` is writable, it is used for
+backups for either process type. The backup fallback column applies when that
+shared directory cannot be written.
 
 ## Files and precedence
 
@@ -29,7 +42,7 @@ Casad merges these files, from lowest to highest priority:
 
 1. `server.yml`
 2. Visible `*.yml` and `*.yaml` files in `server.d/`, ordered by filename
-3. `server.d/cluster.yml` when the configured database driver or URL is remote
+3. `server.d/cluster.yml` in Cluster Mode
 4. `secrets.yml`
 5. Supported environment overrides
 6. Command-line flags
@@ -39,6 +52,15 @@ Named LDAP, OIDC, and SAML provider lists merge entries by their `name` field.
 The server does not currently watch files for reloads or rewrite existing
 configuration files, except that it initializes the operator token in
 `secrets.yml` on normal startup.
+
+Boolean settings accept the case-insensitive truthy and falsy values listed in
+the configuration contract, including `true`/`false`, `yes`/`no`, `on`/`off`,
+`enable`/`disable`, and `1`/`0`. An empty or invalid value in a higher-priority
+file layer is ignored so the next lower-priority layer supplies the setting.
+Invalid values produce a warning that identifies the file, line, and key
+without including the supplied value. `MODE`, `DEBUG`, `CASAD_OUTPUT_COLOR`,
+and `CASAD_OUTPUT_EMOJI` follow the same fallback rule for their lower-priority
+setting.
 
 On first server startup, Casad creates `server.yml` with the configured port
 and listen address. Per-start `--port` and `PORT` overrides bind the listener
@@ -61,6 +83,35 @@ A nonblank token with the wrong format is preserved and disables operator-token
 authentication. An unreadable or malformed `secrets.yml` is preserved and
 prevents token generation; health reports the associated degraded reason. A
 `--status` invocation does not initialize or disclose a token.
+
+## First-run setup token
+
+When the user database has no enabled Server Admin, normal startup creates a
+32-character hexadecimal setup token and writes only its SHA-256 hash to
+`setup_token.txt` with owner-only file permissions. The plaintext is shown once
+only when stdout is an interactive terminal. A non-interactive startup leaves
+the token pending without printing it.
+
+`casad --maintenance setup` also initializes missing first-run state without
+replacing existing configuration. On an installed server, root can select
+`credentials` to start the one-time browser or API recovery flow, or `mfa` to
+clear the primary admin's MFA records and append `admin.mfa_recovered` to the
+audit log. Installed-server recovery requires an interactive terminal and a
+typed scope confirmation. The command never accepts a recovery token.
+
+Root can rotate a pending token from an interactive terminal with
+`casad --maintenance setup-token`. Rotation replaces the hash before printing
+the new token and invalidates the previous token. The command refuses
+non-interactive output and refuses when no token file is pending. It retains
+the selected recovery scope when rotating a recovery token. The wizard
+is available at `/server/{admin_path}/setup`. It stores a pending primary
+admin, issues a one-time profile API token, saves the title, FQDN, mode,
+security choices, and TLS/ACME settings, then activates the admin only after
+all required steps complete. TOTP remains pending until the recovery-key
+acknowledgment. Configuration updates roll back earlier writes when a later
+setting cannot be saved. Completion sends the browser to
+`/server/auth/login` without creating a session. Passkey enrollment and
+cluster-wide recovery coordination are not implemented yet.
 
 ## Supported server settings
 
@@ -148,11 +199,13 @@ the application.
 | Database directory | `DATABASE_DIR` | — | Environment, `{data_dir}/db` |
 
 The local SQLite server and user databases are created under `{database_dir}`
-with owner-only file permissions and their initial schema. Application features
-do not yet use these stores. A remote database driver is not implemented; when a
-remote driver or URL is configured, the server logs one error and stays in
-maintenance mode instead of silently opening local SQLite files. File logging,
-backups, and the remaining `server.yml` settings are not implemented yet.
+with owner-only file permissions and their initial schema. Agent enrollment,
+heartbeats, reports, signed instructions, and audit events use the server
+database; broader identity and infrastructure features remain incomplete. A
+remote database driver is not implemented; when a remote driver or URL is
+configured, the server logs one error and stays in maintenance mode instead of
+silently opening local SQLite files. File logging, backups, and the remaining
+`server.yml` settings are not implemented yet.
 
 ## Health check
 
@@ -163,6 +216,16 @@ on startup; the endpoint reports `maintenance` with reason
 and `--status` writes that reason to stderr. The command uses the selected listen
 address, port, base URL, and `server.api_version`. Other service, maintenance,
 and update operations are not implemented yet.
+
+When the server has an active maintenance state and an administrator session
+can be verified, `/server/{admin_path}/maintenance` shows the status, recovery
+attempts, operator guidance, and the configured self-healing retry interval
+and maximum attempts. The values are read-only on this page; maintenance is
+cleared by successful self-healing or an operator restart, not by a page
+toggle. When the database is unavailable and the session cannot be verified,
+the same route returns a sessionless, read-only diagnostic shell with only
+health maintenance details, recovery guidance, and a fixed notice when the
+administrator contact address is unavailable.
 
 ## Companion CLI configuration
 

@@ -4,6 +4,13 @@ Casad is a self-hosted domain identity and infrastructure platform for Linux and
 
 ## Implementation status
 
+The first-run setup wizard creates a pending primary admin, issues one-time
+profile credentials, configures server and TLS/ACME settings, supports setup-
+scoped TOTP enrollment, and activates the admin only after required steps are
+complete. Root can start credentials recovery or separately clear the primary
+admin's MFA factors; passkey enrollment and cluster-wide recovery coordination
+are unfinished.
+
 The public Help page at `/server/help` documents the current health interfaces, available pages, maintenance responses, and production-readiness limit; `/api/{api_version}/server/help` returns the same structured content (`v1` by default). Guest theme and language preferences, consent controls, reset, and stateless sync are available under `/server/preferences`; browser writes use CSRF and same-origin checks.
 
 The current Rust server renders public pages and health endpoints, layered configuration, local SQLite stores, and a partial Streamable HTTP MCP service. It also implements agent enrollment, heartbeat and report APIs, signed collection-policy delivery, protected agent administration pages, and public `/api/autodiscover` metadata. MCP currently accepts only the operator Bearer token; account and scoped-token authentication, the complete route-derived tool catalog, OpenAPI and llms.txt generation, and rate-limit/audit parity remain unfinished. The DPO API returns `privacy_url: null` because safe per-request origin resolution is not implemented yet. The companion CLI has request, setup/login, terminal UI, update-check, configuration, and shell-completion flows; binary update manifests and account authentication remain incomplete. The agent supports bounded Unix filesystem metadata collection from locally approved directories; other listed telemetry sources remain unavailable. The health endpoints report maintenance while cache, disk, and scheduler checks are unavailable. The server `--status` command checks local health. The rest of the product page inventory, infrastructure integrations, and production installation are not implemented, so this build is not suitable for production use. Remaining implementation is tracked in [TODO.AI.md](https://github.com/webappsrust/casad/blob/main/TODO.AI.md).

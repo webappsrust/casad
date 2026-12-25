@@ -20,5 +20,7 @@
 
 - Boolean values use the complete truthy/falsy set defined in AI.md; malformed values fall back safely.
 - File layers merge according to their map/list and provider-list rules; `secrets.yml` cannot override module-owned non-secret settings.
+- Randomness uses `rand` `SysRng` with the required `sys_rng` feature; never replace it with an insecure fallback.
+- Keep encrypted settings in the `enc:v1:` AES-256-GCM format and migrate plaintext inputs atomically to `secrets.yml`.
 
 For complete details, see AI.md PART 5, 6, 12.

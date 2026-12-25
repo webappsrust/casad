@@ -70,3 +70,26 @@ firewall, or security-event inventory. `casad-agent --status` reports the
 configured agent state when it has no token; with a token it checks the
 configured server health and agent authentication endpoints. It exits
 unsuccessfully if either endpoint returns a non-success HTTP status.
+
+## Server maintenance command
+
+`casad --maintenance setup` initializes missing first-run setup state without
+replacing server configuration. On an installed server, only root can use it;
+the command asks for a recovery scope and requires the scope name to be typed
+again. `credentials` starts the browser or API password and profile-token
+recovery flow and prints its replacement setup token once. `mfa` clears the
+primary admin's TOTP, passkey, and recovery-key records in one users database
+transaction, then records `admin.mfa_recovered` in `audit.log`; it issues no
+token. Both installed-server actions require an interactive terminal.
+
+The server binary supports `casad --maintenance setup-token` to rotate a
+pending first-run or recovery setup token. It requires root and an interactive terminal;
+the old token is invalidated before the replacement is printed once. The
+command refuses non-terminal output and refuses when setup has no pending token.
+The server-rendered web wizard at `/server/{admin_path}/setup` creates the
+pending primary admin, issues a one-time profile token, saves first-run
+server/security/service settings, and activates the account only after all
+required steps complete. TOTP recovery keys must be acknowledged before the
+credential becomes active. Setup does not create a login session; after
+completion, sign in at `/server/auth/login`. Passkey enrollment is not
+implemented yet.

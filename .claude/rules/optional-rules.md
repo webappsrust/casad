@@ -19,5 +19,6 @@
 
 - Part 34 separates always-required Server Admin accounts from optional regular users; its registration mode governs only public registration.
 - OIDC/LDAP/SAML onboarding must follow the required first-login confirmation and collision-safe username flow.
+- Casad's IDEA.md activates Part 34; preserve the authoritative domain directory and prohibit public self-registration.
 
 For complete details, see AI.md PART 34, 35, 36.

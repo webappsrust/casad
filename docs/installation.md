@@ -35,8 +35,10 @@ Terms, DPO contact, and security disclosure policy pages; guest theme and
 language preferences, consent controls and stateless sync; themed error pages;
 embedded public stylesheets; health interfaces in HTML, JSON, and plain text;
 basic configuration loading; startup directory selection; and initialization
-of separate SQLite databases with starter schemas. Application features do
-not yet persist data in those databases. TLS, service-manager integration,
+of separate SQLite databases with starter schemas. Agent enrollment,
+heartbeats, reports, signed instructions, and audit events persist in the server
+database; the broader identity and infrastructure features do not yet use these
+stores. TLS, service-manager integration,
 privilege dropping, authentication, backups, packages, and production
 installation are still under implementation. The `make test` gate runs shell
 checks, Rust formatting and linting, dependency checks, all target tests,

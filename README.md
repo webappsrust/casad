@@ -1,7 +1,7 @@
 # Casad
 
 [![CI](https://github.com/webappsrust/casad/actions/workflows/ci.yml/badge.svg)](https://github.com/webappsrust/casad/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-0.1.0-blue)](Cargo.toml)
-[![Release](https://img.shields.io/github/v/release/webappsrust/casad)](https://github.com/webappsrust/casad/releases)
+[![Release](https://img.shields.io/github/v/release/webappsrust/casad)](https://github.com/webappsrust/casad/releases) [![Docs](https://img.shields.io/badge/docs-repository-blue)](https://github.com/webappsrust/casad/tree/main/docs)
 [![License](https://img.shields.io/github/license/webappsrust/casad)](LICENSE.md)
 
 ## About
@@ -25,6 +25,7 @@ Casad is an open-source, self-hosted replacement for an organization's identity,
 - Versioned and unversioned health APIs at `/api/{api_version}/server/healthz` (default version `v1`) and `/api/healthz`.
 - Health responses in HTML, JSON, and plain text according to the request's `Accept` header and user agent.
 - Layered YAML configuration from `server.yml`, sorted `server.d/` drop-ins, and `secrets.yml`, with path, port, mode, and HTTP-limit validation.
+- A server-rendered first-run setup wizard that creates a pending primary admin, issues one-time profile credentials, configures server and TLS/ACME settings, enrolls TOTP when selected, and activates the account only after required steps complete. Root can start credentials recovery or separately reset the primary admin's MFA with `--maintenance setup`; passkey enrollment and cluster-wide recovery coordination remain unfinished.
 - First-run configuration and platform-aware config, data, cache, log, database, and backup directory selection.
 - Separate owner-restricted SQLite server and user databases with WAL mode, serialized writes, health probes, and idempotent starter schemas.
 - A `--status` check for the local health endpoint and a configurable URL path prefix with `--baseurl`.
@@ -42,7 +43,7 @@ The `casad-cli` and `casad-agent` binaries provide client-side flows. The CLI su
 
 ## Configuration
 
-The server reads `server.yml`, ordered YAML files in `server.d/`, and `secrets.yml` from its configuration directory. On first run it creates `server.yml` with the configured port; per-start `--port` and `PORT` overrides are not persisted. The default listen address is `[::]`; the default port is a random available port from `64000` through `64999` on a host and `80` in an application container. `--address` and `--port` override the files; `LISTEN` and `PORT` provide deployment overrides. `--config`, `--data`, `--cache`, `--log`, `--backup`, and `--baseurl` set their corresponding paths or route prefix. Local SQLite stores and initial schemas are created, but application features do not yet persist data in them. Remote databases, production logging, backups, services, authentication, and administration described in [AI.md](AI.md) are not implemented yet.
+The server reads `server.yml`, ordered YAML files in `server.d/`, and `secrets.yml` from its configuration directory. On first run it creates `server.yml` with the configured port; per-start `--port` and `PORT` overrides are not persisted. The default listen address is `[::]`; the default port is a random available port from `64000` through `64999` on a host and `80` in an application container. `--address` and `--port` override the files; `LISTEN` and `PORT` provide deployment overrides. `--config`, `--data`, `--cache`, `--log`, `--backup`, and `--baseurl` set their corresponding paths or route prefix. Agent enrollment, heartbeats, reports, signed instructions, and audit events persist in the local SQLite server database; broader identity and infrastructure features remain incomplete. Remote databases, production logging, backups, services, general authentication, and full administration described in [AI.md](AI.md) are not implemented yet.
 
 ## API
 
@@ -61,6 +62,7 @@ The server reads `server.yml`, ordered YAML files in `server.d/`, and `secrets.y
 | `GET` | `/[baseurl]/server/preferences/sync` | HTML sync page or negotiated text/JSON export |
 | `POST` | `/[baseurl]/server/preferences/sync` | CSRF-protected additive preference import |
 | `GET` | `/[baseurl]/server/preferences/sync/import` | Shared-link import for consented preference cookies |
+| `GET` | `/[baseurl]/server/{admin_path}/maintenance` | Read-only maintenance status and recovery guidance; renders a sessionless diagnostic shell when the database prevents session verification |
 | `GET` | `/[baseurl]/api/{api_version}/server/preferences` | Guest preference values from cookies |
 | `POST` | `/[baseurl]/api/{api_version}/server/preferences` | Strict JSON or form preference save without CSRF |
 | `GET` | `/[baseurl]/api/{api_version}/server/preferences/sync` | Stateless preference export |

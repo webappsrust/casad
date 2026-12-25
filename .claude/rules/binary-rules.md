@@ -20,5 +20,7 @@
 
 - The server builds/releases on Linux and BSD per AI.md; client and agent target the Part 33 matrix.
 - The client handles token precedence, secure credential files, revoked credentials, cluster failover, and server-following updates.
+- A client without GUI support maps detected GUI mode to TUI when a terminal exists and returns `gui_unavailable` for explicit GUI mode.
+- Agent listener flags and environment variables exist only when IDEA.md declares an inbound listener.
 
 For complete details, see AI.md PART 7, 8, 33.

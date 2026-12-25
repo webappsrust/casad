@@ -1,6 +1,6 @@
 # API
 
-The current server implements the public pages, guest preferences, health endpoints, unauthenticated server autodiscovery, agent APIs, and protected agent administration pages listed below. The product route inventory is in [IDEA.md](https://github.com/webappsrust/casad/blob/main/IDEA.md#api-routes); other routes remain unavailable.
+The current server implements the public pages, guest preferences, health endpoints, unauthenticated server autodiscovery, first-run setup APIs, agent APIs, protected agent administration pages, and a read-only maintenance page listed below. The product route inventory is in [IDEA.md](https://github.com/webappsrust/casad/blob/main/IDEA.md#api-routes); other routes remain unavailable.
 
 | Method | Route | Purpose |
 |--------|-------|---------|
@@ -11,6 +11,20 @@ The current server implements the public pages, guest preferences, health endpoi
 | `GET` | `/api/autodiscover` | Unversioned public discovery document with project/API versions, public origins, exposed overlay addresses, and checksum-verified CLI/agent release metadata |
 | `GET` | `/api/{api_version}/cli/binaries/{filename}` | Stream a checksum-verified CLI release asset; public by default, or requires a Server Admin bearer token when `cli.binary_download.require_auth` is enabled |
 | `GET` | `/api/{api_version}/server/auth/check` | Validates the operator Bearer token and returns `{ "kind": "operator" }`; invalid or missing tokens return `401` with `WWW-Authenticate: Bearer` |
+| `GET` | `/api/{api_version}/server/{admin_path}/setup` | Read durable first-run step status; requires the setup Bearer token |
+| `POST` | `/api/{api_version}/server/{admin_path}/setup/verify` | Verify the setup Bearer token |
+| `POST` | `/api/{api_version}/server/{admin_path}/setup/recovery` | Recover the primary admin password and replace all profile tokens; requires a credentials-scope recovery token and returns the new profile token once |
+| `POST` | `/server/{admin_path}/setup` | Verify a setup or recovery token; restore scope records verification and redirects to administrator sign in, credentials scope opens the recovery form |
+| `POST` | `/server/{admin_path}/setup/recovery` | CSRF-protected password recovery with the hidden setup token and password confirmation; renders the replacement profile token once |
+| `POST` | `/api/{api_version}/server/{admin_path}/setup/account` | Create the pending primary admin; the API may generate and disclose its password once |
+| `POST` | `/api/{api_version}/server/{admin_path}/setup/token` | Issue a one-time profile token; the API response is its disclosure acknowledgment |
+| `POST` | `/api/{api_version}/server/{admin_path}/setup/config` | Save the application title, FQDN, and server mode |
+| `POST` | `/api/{api_version}/server/{admin_path}/setup/security` | Save backup-password and two-factor choices |
+| `POST` | `/api/{api_version}/server/{admin_path}/setup/totp/setup` | Start setup-scoped TOTP enrollment |
+| `POST` | `/api/{api_version}/server/{admin_path}/setup/totp/verify` | Verify TOTP and disclose recovery keys once |
+| `POST` | `/api/{api_version}/server/{admin_path}/setup/totp/recovery-keys/ack` | Acknowledge saving recovery keys and activate pending TOTP |
+| `POST` | `/api/{api_version}/server/{admin_path}/setup/services` | Save first-run TLS, ACME, and DNS service settings |
+| `POST` | `/api/{api_version}/server/{admin_path}/setup/complete` | Activate the primary admin and invalidate the setup token |
 | `GET` | `/api/{api_version}/server/{admin_path}/agents` | List agents visible to the Server Admin |
 | `POST` | `/api/{api_version}/server/{admin_path}/agents` | Create an agent enrollment token and return it once |
 | `POST` | `/api/{api_version}/server/{admin_path}/agents/register` | Registers an agent using an owner-scoped agent token and returns its agent identity and signing key |
@@ -27,6 +41,7 @@ The current server implements the public pages, guest preferences, health endpoi
 | `GET` | `/server/{admin_path}/agents/add` | Protected agent enrollment form |
 | `POST` | `/server/{admin_path}/agents` | CSRF-protected agent enrollment-token creation |
 | `GET` | `/server/{admin_path}/agents/{agent_id}` | Protected agent detail and collection-policy form |
+| `GET` | `/server/{admin_path}/maintenance` | Read-only maintenance status and recovery guidance; returns a sessionless diagnostic shell when the database prevents session verification |
 | `POST` | `/server/{admin_path}/agents/{agent_id}/tags` | CSRF-protected agent-tag update |
 | `POST` | `/server/{admin_path}/agents/{agent_id}/policy` | CSRF-protected signed collection-policy issuance |
 | `POST` | `/server/{admin_path}/agents/{agent_id}/token` | CSRF-protected token regeneration |

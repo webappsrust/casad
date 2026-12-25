@@ -176,6 +176,7 @@ Template routes (health, setup, authentication/session/account management, setti
 The project-specific `collection_policy` instruction extends the generic agent PATCH route with an administrator operation. It is included because its signed body schema is declared below.
 
 | Path | Method | Auth | Purpose; request → response |
+|------|--------|------|------------------------------|
 | `/api/{api_version}/server/{admin_path}/domains` | GET | Server Admin | List Casad domain deployments with health and compatibility status → paginated domain summaries. |
 | `/api/{api_version}/server/{admin_path}/agents/{agent-id}` | PATCH | Server Admin | Issue a signed `collection_policy` instruction using its exact IDEA.md body → sequence and signed envelope; the instruction expires 24 hours after issuance. |
 | `/api/{api_version}/server/{admin_path}/domains` | POST | Server Admin | Create a Casad domain deployment from its name, DNS, and initial identity policy → deployment summary and join/discovery details. |

@@ -20,5 +20,7 @@
 
 - Only explicitly specified unversioned standard-protocol endpoints are unversioned; ordinary APIs use the configured API version.
 - API behavior must work independently and user-facing capabilities must have a paired authorized browser workflow.
+- Route catalogs, mounted handlers, IDEA.md inventories, OpenAPI, GraphQL, MCP schemas, and `llms.txt` must agree; do not use a catalog entry as a substitute for a real handler.
+- Supported WebDAV, CalDAV, and CardDAV methods follow their protocol and authorization contracts.
 
 For complete details, see AI.md PART 13, 14, 15.

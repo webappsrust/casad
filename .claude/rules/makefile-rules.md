@@ -20,5 +20,6 @@
 
 - The `test` target runs the full required suite; successful compilation alone is insufficient.
 - `release` produces supported platform binaries and integrity manifests exactly as specified.
+- Static musl settings are release-only; debug, test, Clippy, and coverage commands must not inherit `+crt-static` flags.
 
 For complete details, see AI.md PART 26.

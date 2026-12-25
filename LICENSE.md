@@ -252,7 +252,7 @@ This software includes the following third-party Rust dependencies. The license 
 | same-file | 1.0.6 | Unlicense/MIT | Copyright (c) 2017 Andrew Gallant |
 | scopeguard | 1.2.0 | MIT OR Apache-2.0 | Copyright (c) 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers |
 | semver | 1.0.28 | MIT OR Apache-2.0 | No explicit copyright notice in the crate license or notice files |
-| serde | 1.0.229 | MIT OR Apache-2.0 | No explicit copyright notice in the crate license or notice files |
+| serde | 1.0.230 | MIT OR Apache-2.0 | No explicit copyright notice in the crate license or notice files |
 | serde-saphyr | 3.0.0-rc.2 | MIT OR Apache-2.0 | No explicit copyright notice in the crate license or notice files |
 | serde_core | 1.0.229 | MIT OR Apache-2.0 | No explicit copyright notice in the crate license or notice files |
 | serde_derive | 1.0.229 | MIT OR Apache-2.0 | No explicit copyright notice in the crate license or notice files |

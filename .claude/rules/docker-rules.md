@@ -20,5 +20,6 @@
 
 - Container raw-port mapping preserves the configured host port; internal app HTTP uses the fixed container port specified by AI.md.
 - The app initializes itself; overlays contain only build-time service configuration and required support files.
+- OCI `org.opencontainers.image.documentation` points to `DOCS_URL` or the provider-specific repository `docs/` path, never the repository root.
 
 For complete details, see AI.md PART 27.

@@ -20,5 +20,7 @@
 
 - Rust unit tests live with modules; executable integration tests live under `tests/`.
 - Server-rendered pages and no-JavaScript workflows require browser-level verification in addition to API checks.
+- `tests/run_tests.sh` runs only Docker checks; Incus, VM, and browser E2E scripts are separate explicit runs.
+- E2E coverage is on demand and spans SSR, no-JavaScript, and full-JavaScript tiers; it is not part of the commit gate.
 
 For complete details, see AI.md PART 29, 30, 31.

@@ -21,5 +21,7 @@
 - The homepage may be the tool itself and render its form/results directly. `/server/*` pages use the public page shell.
 - Reuse shared search/results/pagination/stats/tags/progress components and the common CSS/component system.
 - POST/GET forms submit once; `app.js` supplies the current accessible busy state until browser-native submission styling exists.
+- The AI.md page registry and IDEA.md page inventory must agree with real mounted HTML routes and their methods; every declared page must be tested.
+- Admin setup uses the shared auth pages, single-use CSRF handling, and the specified durable setup-token lifecycle.
 
 For complete details, see AI.md PART 16, 17.

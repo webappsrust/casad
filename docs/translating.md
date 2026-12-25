@@ -5,8 +5,8 @@
 The shared internationalization registry and embedded locale catalogs exist
 for the six required languages. The server resolves request language from
 `?lang=`, the `lang` cookie, `Accept-Language`, and the configured default,
-serves `/locales/{lang}.json`, and renders the integrated page shell with the
-selected `lang` and text direction. The CLI and agent send
+and renders the integrated page shell with the selected `lang` and text
+direction. The CLI and agent send
 `Accept-Language` on requests. The preferences pages, shared navigation and
 footer, homepage and About labels, health-section labels, privacy controls, and
 shared error messages use the locale catalogs. Other page content, API

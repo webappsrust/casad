@@ -20,5 +20,7 @@
 
 - Valkey/Redis supports cache and clustering; local SQLite is the default, with remote driver and mirror rules controlling cluster behavior.
 - Tor auto-enables when its binary is found; I2P is always built in and runtime activation follows container/default rules.
+- Install the AWS-LC rustls provider once before building HTTP clients; use the pinned webpki root set and prefer `X25519MLKEM768` where supported.
+- Keep protocol-compatible Ed25519 keys and AES-GCM payloads stable when replacing crypto implementations.
 
 For complete details, see AI.md PART 9, 10, 11, 32.

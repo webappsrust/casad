@@ -20,5 +20,6 @@
 
 - GeoIP, metrics, backup/restore, and update operations follow their exact privacy, retention, failure, and CLI/API contracts.
 - The scheduler is in-process; external cron is not used.
+- Backup encryption uses the shared AES-256-GCM envelope; unreadable encrypted credentials fail closed.
 
 For complete details, see AI.md PART 18, 19, 20, 21, 22, 23.

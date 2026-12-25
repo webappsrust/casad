@@ -17,7 +17,9 @@
 
 ## Key rules summary
 
-- Casad is MIT licensed. Check third-party notices and dependency licenses.
+- Casad is MIT licensed; account for every locked dependency in `LICENSE.md`.
+- Linux server binaries use static musl builds; clients and agents follow their separate Part 33 platform matrix.
+- Rustls uses the specified AWS-LC provider and hybrid post-quantum group; verify every supported static target.
 - Preserve the product's domain identity and native-client responsibilities when aligning implementation.
 
 For complete details, see AI.md PART 2, 3, 4.

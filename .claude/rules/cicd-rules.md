@@ -20,5 +20,6 @@
 
 - GitHub is the detected remote provider, while GitLab, Gitea, Forgejo, and Jenkins files remain required.
 - Release artifacts need checksums, release notes, SBOM, and supported provenance/attestation; never fake signing or attestations.
+- OCI documentation metadata uses the configured docs URL or that provider's repository `docs/` fallback, never the repository root.
 
 For complete details, see AI.md PART 28.
