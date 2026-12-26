@@ -310,6 +310,41 @@ seo:
     include_images: false
 ```
 
+## Search metadata
+
+HTML pages receive a title from `branding.title` and the localized
+`branding.tagline`, separated by `seo.title_separator`. The configured
+`branding.description` supplies page descriptions; `seo.keywords` and
+`seo.author` add their matching tags. The public page registry determines
+which pages receive `index,follow`; other pages receive `noindex,nofollow`.
+Setting `seo.noindex: true` applies `noindex,nofollow` to every response and
+adds the matching `X-Robots-Tag` header.
+
+Canonical and OpenGraph URLs use the request's accepted origin and route path.
+An absolute HTTPS `seo.canonical` value replaces the request origin while
+retaining the path. OpenGraph and Twitter tags are controlled by
+`seo.opengraph.enabled` and `seo.twitter.enabled`; `seo.og_image` accepts an
+HTTPS URL, a `data:image/` URI, or a same-origin root-relative path for page
+metadata. The page shell also emits WebSite JSON-LD. Empty optional values are
+omitted.
+
+```yaml
+branding:
+  title: Casad
+  tagline: Self-hosted identity and infrastructure
+  description: An open-source identity and infrastructure platform.
+seo:
+  title_separator: " - "
+  keywords: []
+  author: ""
+  canonical: ""
+  noindex: false
+  opengraph:
+    enabled: true
+  twitter:
+    enabled: true
+```
+
 ## Health check
 
 The optional root-level health alias is disabled by default. Set
