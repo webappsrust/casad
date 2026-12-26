@@ -1,13 +1,35 @@
 # API
 
-The current server implements the public pages, guest preferences, health endpoints, unauthenticated server autodiscovery, first-run setup APIs, agent APIs, protected agent administration pages, and a read-only maintenance page listed below. The product route inventory is in [IDEA.md](https://github.com/webappsrust/casad/blob/main/IDEA.md#api-routes); other routes remain unavailable.
+The current server implements the public pages, guest preferences, health endpoints, unauthenticated server autodiscovery, first-run setup APIs, agent APIs, and the disclosure-report pages and contact submission flow listed below. The product route inventory is in [IDEA.md](https://github.com/webappsrust/casad/blob/main/IDEA.md#api-routes); many product routes remain unavailable.
 
 | Method | Route | Purpose |
 |--------|-------|---------|
 | `GET` | `/` | Product homepage rendered from the IDEA.md `### Homepage` content and current health state |
 | `GET` | `/server` | Permanent redirect to `/server/about` (includes any configured base URL) |
 | `GET` | `/server/about` | Project description and implementation state from IDEA.md |
+| `GET` | `/server/security` | Security disclosure overview and configured reporting channels |
+| `GET` | `/server/contact` | Accessible report form chooser and type-specific forms |
+| `POST` | `/server/contact` | CSRF-protected two-step contact or security report submission |
+| `GET` | `/server/security/policy` | Sanitized disclosure policy page |
+| `GET` | `/server/security/thanks` | Public security acknowledgments |
+| `GET` | `/server/security/report/{tracking_id}` | One-shot security report status page; requires its tracking token |
+| `GET` | `/.well-known/security.txt` | RFC 9116 disclosure contacts and policy expiry |
+| `GET` | `/.well-known/pgp-key.asc` | Configured security report public key, or not found until configured |
+| `GET` | `/api/{api_version}/server/{admin_path}/web/well-known` | Server Admin bearer authenticated metadata for supported well-known resources |
+| `GET` | `/api/{api_version}/server/{admin_path}/web/well-known/preview/{name}` | Server Admin bearer authenticated exact preview for a supported well-known resource |
+| `GET`, `HEAD` | `/feed.xml` | Empty Atom 1.0 feed; Casad has no public item resource |
+| `GET`, `HEAD` | `/rss.xml` | Empty RSS 2.0 feed with the same public item set |
 | `GET` | `/api/{api_version}/server/about` | Structured About content in a standard `{ok, data}` JSON envelope or plain text |
+| `GET` | `/api/{api_version}/server/contact` | Contact form descriptors, per-request CAPTCHA challenge and form token; includes the security form only for a valid `security_id` |
+| `POST` | `/api/{api_version}/server/contact` | Two-step review and confirmation for contact and security reports; delivery occurs only on confirmed submission |
+| `GET` | `/api/{api_version}/server/security` | Request-resolved disclosure channels, expiry, public-key metadata, and public page URLs |
+| `GET` | `/api/{api_version}/server/security/thanks` | Public acknowledgment entries |
+| `GET` | `/server/docs/swagger` | Swagger UI for the generated public OpenAPI document; text browsers receive a server-rendered operation list |
+| `GET` | `/api/{api_version}/server/swagger` | Generated OpenAPI 3.1 JSON for catalog entries with typed request and response contracts |
+| `GET` | `/api/swagger` | Direct alias for the current-version OpenAPI document |
+| `GET` | `/server/docs/graphql` | GraphiQL explorer; text browsers receive a GET form and endpoint link |
+| `GET`, `POST` | `/api/{api_version}/server/graphql` | GraphQL query endpoint; the code-first schema exposes typed public `serverAbout`, `serverHelp`, `serverMcpHelp`, `serverTerms`, `serverDpo`, `serverSecurityPolicy`, `autodiscover`, and `health` queries |
+| `GET`, `POST` | `/api/graphql` | Direct aliases for current-version GraphQL query transport |
 | `GET` | `/api/autodiscover` | Unversioned public discovery document with project/API versions, public origins, exposed overlay addresses, and checksum-verified CLI/agent release metadata |
 | `GET` | `/api/{api_version}/cli/binaries/{filename}` | Stream a checksum-verified CLI release asset; public by default, or requires a Server Admin bearer token when `cli.binary_download.require_auth` is enabled |
 | `GET` | `/api/{api_version}/server/auth/check` | Validates the operator Bearer token and returns `{ "kind": "operator" }`; invalid or missing tokens return `401` with `WWW-Authenticate: Bearer` |
@@ -42,6 +64,18 @@ The current server implements the public pages, guest preferences, health endpoi
 | `POST` | `/server/{admin_path}/agents` | CSRF-protected agent enrollment-token creation |
 | `GET` | `/server/{admin_path}/agents/{agent_id}` | Protected agent detail and collection-policy form |
 | `GET` | `/server/{admin_path}/maintenance` | Read-only maintenance status and recovery guidance; returns a sessionless diagnostic shell when the database prevents session verification |
+| `GET` | `/server/{admin_path}/security/reports` | Protected disclosure report list, optionally filtered by status |
+| `GET` | `/server/{admin_path}/security/reports/{tracking_id}` | Protected report detail; report content is decrypted in memory and view is audited |
+| `POST` | `/server/{admin_path}/security/reports/{tracking_id}` | CSRF-protected status, severity, researcher comment, disclosure date, and CVE update |
+| `GET`, `POST` | `/server/{admin_path}/security/policy` | Protected disclosure policy editor and CSRF-protected save/reset |
+| `GET`, `POST` | `/server/{admin_path}/security/thanks` | Protected acknowledgment editor and CSRF-protected per-entry update |
+| `GET` | `/server/{admin_path}/security/keypair` | Protected public-key status and keypair management page |
+| `POST` | `/server/{admin_path}/security/keypair/generate` | Generate a project PGP keypair and publish it to configured keyservers |
+| `POST` | `/server/{admin_path}/security/keypair/publish` | Retry pending keyserver publications for the active public key |
+| `POST` | `/server/{admin_path}/security/keypair/rotate` | Fresh-authenticated PGP key rotation with typed confirmation and audit |
+| `POST` | `/server/{admin_path}/security/keypair/import` | Fresh-authenticated PGP key import with identity review and audit |
+| `POST` | `/server/{admin_path}/security/keypair/export` | Fresh-authenticated, audited ASCII-armored private-key download with a one-per-hour limit |
+| `POST` | `/server/{admin_path}/security/keypair/delete` | Fresh-authenticated PGP key deletion with typed confirmation and audit |
 | `POST` | `/server/{admin_path}/agents/{agent_id}/tags` | CSRF-protected agent-tag update |
 | `POST` | `/server/{admin_path}/agents/{agent_id}/policy` | CSRF-protected signed collection-policy issuance |
 | `POST` | `/server/{admin_path}/agents/{agent_id}/token` | CSRF-protected token regeneration |
@@ -70,13 +104,13 @@ The current server implements the public pages, guest preferences, health endpoi
 | `GET` | `/api/{api_version}/server/terms` | Built-in Terms content in a standard `{ok, data}` JSON envelope |
 | `GET` | `/server/security/policy` | Built-in coordinated-disclosure policy page |
 | `GET` | `/api/{api_version}/server/security/policy` | Built-in Markdown policy in a standard `{ok, data}` JSON envelope, or raw Markdown when text is requested |
-| `GET` | `/server/dpo` | DPO contact page from `server.contact.dpo.*`, with public general-email fallback; never displays the admin address |
-| `GET` | `/api/{api_version}/server/dpo` | DPO contact JSON (`name`, `email`, `privacy_url`); the URL is `null` until request-origin resolution is available |
+| `GET` | `/server/dpo` | DPO contact page from `contact.dpo.*`, with `contact.general.email` fallback; never displays the admin address |
+| `GET` | `/api/{api_version}/server/dpo` | DPO contact JSON (`name`, `email`, `privacy_url`); the privacy URL resolves from the request origin and base URL, or is `null` when no public origin can be resolved |
 | `GET` | `/server/healthz` | Browser-facing health page with JSON and readable text negotiation |
+| `GET` | `/healthz` | Optional direct alias to `/server/healthz`, disabled unless `healthz.root.enabled` is true |
 | `GET` | `/api/{api_version}/server/healthz` | Versioned health response |
 | `GET` | `/api/{api_version}/server/healthz.txt` | Flat, machine-oriented health values |
 | `GET` | `/api/healthz` | Unversioned health alias |
-| `GET` | `/api/healthz.txt` | Unversioned plain-text alias |
 
 Unmatched browser paths return a themed HTML `404`; unmatched `/api/**` paths return the canonical `{ "ok": false, "error": "NOT_FOUND", "message": "..." }` response. Server-side panics are recovered into a safe `500` response. Agent APIs require owner-scoped agent credentials; administration pages require a Server Admin session. The token-check and MCP routes accept only the built-in operator Bearer token.
 
@@ -95,11 +129,27 @@ Admin `adm_` token; user, organization, and scoped token types are not yet
 implemented. Current MCP origin checks accept exact explicit `web.cors`
 entries, a validated `server.public_origin`, or HTTPS origins for normalized
 `DOMAIN` hosts. It never treats a match with the request `Host` as proof that
-an origin is trusted. Listener-aware scheme selection, trusted-proxy origin
-learning, and local-interface own-origin resolution are not implemented yet.
-The catalog and tool set do not yet cover the full IDEA.md API
-inventory, and OpenAPI/GraphQL generation, full MCP middleware parity, and
-operation-level rate limiting and audit attribution remain unfinished.
+an origin is trusted. Absolute URL generation accepts direct hosts only from
+configured domain or public-origin identities (or the system hostname when
+neither is configured). Forwarded host, scheme, and port headers are used only
+from a trusted TCP peer; the configured listener port is the fallback.
+Trusted-origin learning, inferred wildcard domains, interface-address
+fallback, HTTPS listeners, and live URL configuration reload are not
+implemented.
+The route catalog drives OpenAPI generation and the Swagger page. Contact and
+security routes have typed OpenAPI request and response schemas. GraphQL is
+code-first and exposes the typed public `serverAbout`, `serverHelp`,
+`serverMcpHelp`, `serverTerms`, `serverDpo`, `serverSecurityPolicy`,
+`autodiscover`, and `health` queries. The GraphQL field names follow the Part 14
+operationId mapping. Health checks and statistics are represented as named
+entry lists. Autodiscovery release maps are represented as ordered key/value
+entry lists, and each value contains its version and SHA-256 checksum.
+When no trusted origin resolves,
+MCP URLs are root-relative. Personalized preference reads, setup operations,
+and unresolved agent contracts are not exposed as GraphQL fields.
+The route catalog and tool
+set do not yet cover the full IDEA.md API inventory, and full MCP middleware
+parity, operation-level rate limiting, and audit attribution remain unfinished.
 
 ## Response formats
 
@@ -107,7 +157,7 @@ The frontend health route returns HTML by default, JSON for an explicit `Accept:
 
 The JSON response is a bare health object. Its fields include project metadata, overall status, version/build/runtime values, cluster and feature state, component checks, and aggregate request statistics. The current build creates separate local SQLite server and user databases, but reports `status: maintenance` and HTTP `503` while cache, disk, and scheduler checks are unavailable. Its maintenance reason is `scheduler_unavailable`; recovery retries are not implemented yet.
 
-The `features.tor.hostname` and `features.i2p.hostname` fields are empty unless the matching service is enabled, healthy, and explicitly allowed for public exposure by `server.tor.expose` or `server.i2p.expose`. This build does not yet provide either overlay service.
+The `features.tor.hostname` and `features.i2p.hostname` fields are empty unless the matching service is enabled, healthy, and explicitly allowed for public exposure by `server.tor.expose` or `server.i2p.expose`. I2P is built in and can use a managed `i2pd` process or a configured SAM bridge. Its authenticated settings, validation, restart, and destination-regeneration operations are under `/api/{api_version}/server/{admin_path}/network/i2p`; `i2p.expose` is not editable through that API. Tor service support remains unfinished.
 
 `{api_version}` is read from `server.api_version` and defaults to `v1`. For a
 healthy deployed instance, replace `YOUR_SERVER` with its public URL:
@@ -118,6 +168,6 @@ curl -q -LSsf -H "Accept: application/json" https://YOUR_SERVER/api/v1/server/he
 curl -q -LSsf https://YOUR_SERVER/api/v1/server/healthz.txt
 ```
 
-General account authentication, complete route-specific error handling,
-OpenAPI, GraphQL, and the remaining public and administrative API routes are
-not implemented yet.
+General account authentication, complete route-specific error handling, the
+remaining public and administrative API routes and GraphQL fields for other
+unresolved public reads are not implemented yet.

@@ -28,14 +28,40 @@ uses the CSRF-protected `POST /server/{admin_path}/setup/recovery` form and
 `POST /api/{api_version}/server/{admin_path}/setup/recovery` with a setup-token
 Bearer credential.
 
-The current authenticated Server Admin area is limited to managing agents at
-`/server/{admin_path}/agents`. It requires an enabled Server Admin session.
+The current authenticated Server Admin pages include the dashboard at
+`/server/{admin_path}`, server information at `/server/{admin_path}/info`, and
+agent management at `/server/{admin_path}/agents`. Protected pages require an
+enabled Server Admin session. The information page shows the application
+version, build commit and date, Rust version, runtime OS and architecture,
+configured mode, and database, cache, disk, and scheduler health states.
 
 The agent area supports listing agents, creating a time-limited enrollment
 token, viewing agent details and recent metrics, editing tags, issuing signed
 collection policies, regenerating an agent token, and removing an agent after
 confirmation. The add and detail pages use CSRF-protected POST forms. Its
 paired API is documented in the [API reference](api.md).
+
+The security administration area also provides report review and status
+updates at `/server/{admin_path}/security/reports`, editable disclosure policy
+and acknowledgment pages, and PGP keypair management. Keypair actions use
+separate CSRF-protected forms; PGP rotation and private-key export require
+fresh authentication and are audited. If the database is unavailable, these
+pages return the shared themed 503 page response instead of a bare text error.
+
+The network section includes `/server/{admin_path}/network/i2p` and its paired
+API for provider status, `enabled`, `binary`, and `sam_address` settings,
+validation, restart, and destination regeneration. `i2p.expose` remains a
+separate configuration-only publication control. Status displays the local
+I2P address to authenticated administrators even while public surfaces keep it
+hidden.
+
+The read-only `/server/{admin_path}/web/well-known` page lists the supported
+`/.well-known/*` resources, their tier, source, current availability, content
+type, and exact served body. It has no settings or mutation controls. The
+paired GET APIs return the metadata and preview one entry by filename; unknown
+entries return `404`. `security.txt` is generated from current disclosure
+settings, while `pgp-key.asc` is available only when a public key is
+configured.
 
 The read-only `/server/{admin_path}/maintenance` page shows active maintenance
 status, recovery attempts, operator guidance, and the self-healing retry values.

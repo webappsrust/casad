@@ -6,7 +6,7 @@
 
 ## About
 
-Casad is an open-source, self-hosted replacement for an organization's identity, directory, DNS, email, collaboration, and core IT infrastructure. The server targets Linux and BSD; its companion CLI and telemetry agent are intended to support the platforms listed in [IDEA.md](IDEA.md).
+Casad is an open-source, self-hosted replacement for an organization's identity, directory, DNS, email, collaboration, and core IT infrastructure. Server binaries target Linux amd64/arm64 and FreeBSD amd64. The companion CLI and telemetry agent target Linux, macOS, and Windows amd64/arm64, plus FreeBSD amd64.
 
 **Implementation status:** the server provides public pages and health endpoints, guest preferences and sync, agent registration/heartbeat/reporting, signed collection-policy delivery, and protected agent administration pages. The broader identity, user, infrastructure, and production installation scope remains incomplete; do not use it for production identity or infrastructure.
 
@@ -24,6 +24,7 @@ Casad is an open-source, self-hosted replacement for an organization's identity,
 - Themed not-found pages, canonical API 404 responses, and panic-safe server error responses.
 - Versioned and unversioned health APIs at `/api/{api_version}/server/healthz` (default version `v1`) and `/api/healthz`.
 - Health responses in HTML, JSON, and plain text according to the request's `Accept` header and user agent.
+- Optional built-in I2P eepsite using a managed `i2pd` process or configured SAM bridge, with authenticated settings and explicit public-address exposure control.
 - Layered YAML configuration from `server.yml`, sorted `server.d/` drop-ins, and `secrets.yml`, with path, port, mode, and HTTP-limit validation.
 - A server-rendered first-run setup wizard that creates a pending primary admin, issues one-time profile credentials, configures server and TLS/ACME settings, enrolls TOTP when selected, and activates the account only after required steps complete. Root can start credentials recovery or separately reset the primary admin's MFA with `--maintenance setup`; passkey enrollment and cluster-wide recovery coordination remain unfinished.
 - First-run configuration and platform-aware config, data, cache, log, database, and backup directory selection.
@@ -31,7 +32,7 @@ Casad is an open-source, self-hosted replacement for an organization's identity,
 - A `--status` check for the local health endpoint and a configurable URL path prefix with `--baseurl`.
 - The companion CLI implements API request, interactive terminal, setup/login, configuration, update, and shell completion flows. The public `/api/autodiscover` endpoint identifies the server and publishes checksummed release metadata for operator-provisioned CLI and agent binaries; account authentication, native GUI, and project-specific user/org discovery remain incomplete.
 - The companion agent provides registration, status, connection testing, health metrics, buffering, checksum-verified updates, and shared shell integration. The server implements enrollment, reporting, signed policy delivery, and protected agent administration. Package, service, certificate, firewall, and security-event collection remain unavailable.
-- `make test` runs shell checks, Rust formatting/lint/dependency checks, all target tests, coverage enforcement, and the Docker-based Linux musl binary and HTTP smoke checks in `tests/run_tests.sh`. If the matching local image from `make docker` exists, the test also starts it and checks its health endpoint.
+- `make test` runs shell checks, Rust formatting/lint/dependency checks, all target tests, coverage enforcement, and the Docker-based local-platform musl binary and HTTP smoke checks in `tests/run_tests.sh`. The smoke suite checks server, CLI, and agent help/version/rename behavior, health representations, and operator-token authentication.
 
 ## Production
 
@@ -72,12 +73,11 @@ The server reads `server.yml`, ordered YAML files in `server.d/`, and `secrets.y
 | `GET` | `/[baseurl]/server/security/policy` | Built-in coordinated-disclosure policy page |
 | `GET` | `/[baseurl]/api/{api_version}/server/security/policy` | Built-in Markdown policy in JSON or raw Markdown for text requests |
 | `GET` | `/[baseurl]/server/dpo` | Configured DPO contact page with public general-email fallback |
-| `GET` | `/[baseurl]/api/{api_version}/server/dpo` | DPO contact in JSON; `privacy_url` is `null` until request-origin resolution is implemented |
+| `GET` | `/[baseurl]/api/{api_version}/server/dpo` | DPO contact in JSON; `privacy_url` resolves from the request origin and base URL, or is `null` when no public origin can be resolved |
 | `GET` | `/[baseurl]/server/healthz` | HTML by default; JSON or readable plain text when requested |
 | `GET` | `/[baseurl]/api/{api_version}/server/healthz` | JSON by default; raw plain text via `.txt`, `Accept: text/plain`, or a recognized HTTP tool |
 | `GET` | `/[baseurl]/api/{api_version}/server/healthz.txt` | Flat machine-oriented health values |
 | `GET` | `/[baseurl]/api/healthz` | Unversioned health alias with the same API formats |
-| `GET` | `/[baseurl]/api/healthz.txt` | Unversioned plain-text health alias |
 
 `[baseurl]` is the value configured by `--baseurl` or `server.baseurl`; omit that segment when the value is `/`.
 
@@ -93,7 +93,7 @@ curl -q -LSsf https://YOUR_SERVER/api/v1/server/healthz.txt
 
 ### Product requirements
 
-AI.md is the authoritative implementation specification. IDEA.md defines the product and its domain-specific behavior; implementation follows AI.md wherever they differ. TODO.AI.md tracks unfinished project work, while the parent repository's TODO.SERVER.md is reserved for contradictions inside AI.md.
+AI.md is the authoritative implementation specification. IDEA.md defines the product and its domain-specific behavior; implementation follows AI.md wherever they differ. TODO.AI.md tracks unfinished project work, while `~/Projects/github/claudemgr/TODO.TEMPLATES.md` is reserved for contradictions inside AI.md.
 
 ## Development
 
@@ -103,7 +103,7 @@ Build and Rust validation run inside the required Docker toolchain; do not insta
 make test
 ```
 
-The target runs shell checks, Rust formatting and linting, dependency advisory checks, unit tests, coverage enforcement, and Linux binary/HTTP smoke checks. Runtime build output and caches are stored outside the checkout under the project-scoped temporary directory.
+The target runs shell checks, Rust formatting and linting, dependency advisory checks, unit tests, coverage enforcement, and local-platform Linux binary/HTTP smoke checks. Runtime build output and caches are stored outside the checkout under the project-scoped temporary directory.
 
 ## Disclaimer
 

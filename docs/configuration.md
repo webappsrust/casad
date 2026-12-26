@@ -84,6 +84,18 @@ authentication. An unreadable or malformed `secrets.yml` is preserved and
 prevents token generation; health reports the associated degraded reason. A
 `--status` invocation does not initialize or disclose a token.
 
+## At-rest encryption and agent signing keys
+
+Normal startup initializes the 32-byte AES-256-GCM key at
+`security.encryption_key` in `secrets.yml` and its integer companion
+`security.encryption_key_version`. The key is standard base64 and stays in the
+owner-only secrets file. `security.encryption_key_version` is metadata and is
+stored as a plain integer. Config writes that encrypt other secret values use
+this same key.
+
+The Ed25519 agent signing seed is stored at `agents.signing_key` in
+`secrets.yml`, encrypted as an `enc:v1:` value with `security.encryption_key`.
+
 ## First-run setup token
 
 When the user database has no enabled Server Admin, normal startup creates a
@@ -143,8 +155,13 @@ on a host and port 80 in an application container. The selected host default is
 saved on first run.
 
 `server.tor.expose` and `server.i2p.expose` default to `false` and gate public
-hostname output. The current server does not provide Tor or I2P service
-providers, so enabling either setting does not create or publish an address.
+hostname output. The I2P provider is built in. `i2p.enabled` defaults off on
+bare metal and in a VM and on in an application container. When enabled, the
+server uses a detected `i2pd` binary, then a configured SAM bridge; with no
+provider, it continues without an eepsite. Destination keys and the local
+hostname are stored under `{data_dir}/i2p/site/`. The authenticated I2P admin
+page controls the provider and restart lifecycle. Tor service support remains
+unfinished.
 
 The default listen address is `[::]`. `address` accepts an IPv4 or IPv6 address,
 including `[::]` and `::`. The default mode is `production`; config files use
@@ -164,15 +181,24 @@ a slash or path traversal; invalid values are ignored with a warning.
 value must be an absolute origin with a scheme, host, and optional port, without
 a path, query, fragment, or user information. Clearnet origins require HTTPS;
 HTTP is allowed only for loopback, private, or overlay hosts. Invalid values are
-ignored with a warning. The server currently uses this setting for MCP origin
-checks; the URL resolver and admin setting page are not implemented yet.
+ignored with a warning. It contributes an own-host identity for request origin
+checks and Host validation. It does not replace the per-request scheme or host
+when generating page links. The admin setting page and live reload are not
+implemented yet.
 
 At router startup, comma-separated `DOMAIN` entries are normalized once: an
 `http://` or `https://` prefix, path, query, fragment, numeric port, and trailing
 dot are removed, and the host is lowercased. Changed entries are logged,
-duplicates collapse, and invalid entries are skipped with one warning. The
-current server uses these normalized hosts for HTTPS MCP origin checks; the
-complete listener-aware URL and own-origin resolver is not implemented yet.
+duplicates collapse, and invalid entries are skipped with one warning. Direct
+request `Host` values are used in absolute URLs only when the host matches a
+configured `DOMAIN` entry, `server.public_origin`, or an exposed overlay
+identity; when neither public hostname setting is configured, the system
+hostname may be used. An arbitrary untrusted `Host` is never copied into an
+absolute URL. Forwarded host, scheme, and port values are considered only when
+the TCP peer matches `server.trusted_proxies`. The current resolver handles the
+configured listener port and proxy scheme/port precedence, but trusted-origin
+learning, inferred wildcard domains, local-interface address fallbacks, HTTPS
+listeners, and live configuration reload are not implemented.
 
 Request limits default to a 10 MB body, a CPU-scaled active-request count, 30
 second read and write timeouts, and a 120 second idle timeout. Size and duration
@@ -181,6 +207,30 @@ overrides require units, for example `10MB` and `30s`.
 Invalid values in files are ignored with a warning and the next lower layer is
 used. Unknown settings and full schema validation are not yet handled across
 the application.
+
+## Public DPO contact settings
+
+The DPO page and JSON API read contact values from the top-level `contact:`
+tree in `server.yml` or a `server.d/` drop-in:
+
+```yaml
+contact:
+  dpo:
+    name: "Privacy Officer"
+    email: "privacy@example.org"
+  general:
+    email: "contact@example.org"
+```
+
+`contact.dpo.name` is optional. The DPO page and API use a valid
+`contact.dpo.email`; when it is missing or invalid, they use a valid
+`contact.general.email`. They never publish `contact.admin.email`. The API's
+`privacy_url` is absolute and includes the configured `server.baseurl` when the
+request origin resolves; otherwise it is `null`. The security reporting
+contact is configured with `contact.security.email`; the public disclosure
+surfaces and contact/security report workflow are implemented, with remaining
+security API, authorization, audit, and cluster requirements tracked in the
+project backlog.
 
 ## Environment and command-line overrides
 
@@ -208,6 +258,12 @@ silently opening local SQLite files. File logging, backups, and the remaining
 `server.yml` settings are not implemented yet.
 
 ## Health check
+
+The optional root-level health alias is disabled by default. Set
+`healthz.root.enabled: true` in the merged server configuration to serve
+`/healthz` through the same handler and HTML/JSON/text negotiation as
+`/server/healthz`; the alias does not redirect. Leave it unset or false to
+return the standard themed `404` for `/healthz`.
 
 `--status` requests the local JSON health endpoint and exits `0` for a healthy
 server or `1` for any other health state. The local database files are created

@@ -22,12 +22,25 @@ when it is an HTTPS origin for a normalized `DOMAIN` host. `DOMAIN` entries are
 cleaned once at router startup: the scheme, path, query, fragment, numeric port,
 and trailing dot are removed, and the host is lowercased. MCP origin checks
 never compare an `Origin` with the request `Host`; the wildcard CORS default
-does not authorize MCP origins. Listener-aware scheme selection, own-origin
-resolution through trusted proxies and local interface addresses, per-operation
-rate limiting, audit attribution, and the full IDEA.md API-derived tool catalog
-are not implemented.
+does not authorize MCP origins. Absolute URL resolution rejects arbitrary
+untrusted `Host` values, accepts forwarded host/scheme/port headers only from a
+trusted TCP peer, and falls back to the configured listener port. Trusted
+origin learning, inferred wildcard domains, local-interface address fallback,
+HTTPS listeners, live URL configuration reload, per-operation rate limiting,
+audit attribution, and the full IDEA.md API-derived tool catalog are not
+implemented.
 
 ## Other protocols and providers
+
+The I2P eepsite is implemented as an optional built-in provider. When enabled,
+Casad starts a dedicated `i2pd` process when a binary is available or connects
+to the configured SAM bridge otherwise. It persists the destination key under
+the data directory, forwards to a dedicated loopback backend, and reports
+provider health. Public hostname output requires the separate
+`server.i2p.expose` setting. The authenticated admin page and API can update
+settings, validate, restart, and regenerate the destination. The eepsite uses
+HTTP and does not receive HTTPS upgrades, HSTS, or `Secure` cookies. Tor
+provider support remains unfinished.
 
 No external identity federation, native client association, webhook, mail,
 DNS, or device-management integration is currently available. The public

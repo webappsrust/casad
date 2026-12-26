@@ -65,5 +65,5 @@ Role: Efficient loader for AI.md
 - Product behavior: `IDEA.md`
 - Implementation requirements: `AI.md`
 - Unfinished implementation tasks: `TODO.AI.md`
-- AI.md template issues: `../TODO.SERVER.md`
+- AI.md template issues: `~/Projects/github/claudemgr/TODO.TEMPLATES.md`
 - Generated Claude rules: `.claude/rules/`
