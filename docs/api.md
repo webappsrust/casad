@@ -22,6 +22,8 @@ The current server implements the public pages, guest preferences, health endpoi
 | `GET`, `HEAD` | `/feed.xml` | Empty Atom 1.0 feed; Casad has no public item resource |
 | `GET`, `HEAD` | `/rss.xml` | Empty RSS 2.0 feed with the same public item set |
 | `GET`, `HEAD` | `/robots.txt` | Generated crawler rules from `web.robots.allow` and `web.robots.deny`, with a request-resolved sitemap URL when an origin is available |
+| `GET`, `HEAD` | `/sitemap.xml` | Generated sitemap or sitemap index from allowed public page registry entries |
+| `GET`, `HEAD` | `/sitemap-{n}.xml` | One split sitemap file; returns 404 while the sitemap is unsplit or when the index is out of range |
 | `GET` | `/api/{api_version}/server/about` | Structured About content in a standard `{ok, data}` JSON envelope or plain text |
 | `GET` | `/api/{api_version}/server/contact` | Contact form descriptors, per-request CAPTCHA challenge and form token; includes the security form only for a valid `security_id` |
 | `POST` | `/api/{api_version}/server/contact` | Two-step review and confirmation for contact and security reports; delivery occurs only on confirmed submission |

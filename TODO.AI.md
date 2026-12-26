@@ -44,25 +44,22 @@ This file tracks unfinished project implementation work. AI.md is the implementa
 - [ ] Implement authenticated domain administration and the Part 34 portal while preserving the domain directory as identity authority and disabling public registration.
 - [ ] Implement the IDEA.md route inventory with versioned APIs, paired pages for browser features, OpenAPI and GraphQL coverage, and authorization tests. Build one route catalog that drives route mounting, route-drift checks, OpenAPI/Swagger, GraphQL, MCP schemas, and `llms.txt`. The `### Page routes` inventory now declares the implemented MCP client help page using AI.md's required fields, and its parser validates that schema; implement page-route drift checks against AI.md's template registry, mounted routes, and IDEA.md. The MCP HTML page renders AI.md's eight ordered base section anchors plus a project section, registry-backed tools, accessible copy controls, request-resolved endpoint and alias URLs, and sanitized configured project Markdown with a product-specific fallback. Markdown rendering removes raw HTML and unsafe links. The versioned `/api/{api_version}/server/help/mcp` route returns AI.md's fixed JSON fields, registry-backed tools, absolute MCP and alias URLs, configured project Markdown with a nonempty product-specific fallback, and ignores untrusted forwarded-host headers. Complete the full FQDN/scheme/port resolver, including learned proxy origins, interface IP fallbacks, inferred wildcard domains, and live config reload. Direct `Host` is now used only for configured domains, configured `public_origin`, exposed overlay identities, or the system hostname when no public hostname is configured; arbitrary hosts are no longer reflected. Trusted proxy scheme and port precedence now follows AI.md, and direct requests fall back to the configured listener port. Validate `server.pages.help.mcp`, expose it in admin Pages → Help, and apply it through safe config reload. Expand the mounted Streamable HTTP MCP endpoint beyond its current eight registered public read tools; implement general Bearer token types/scopes, middleware-equivalent dispatch with rate limiting and audit attribution, and OpenAPI-derived tool schemas.
 
-- [ ] Implement the required public SEO files: `/sitemap.xml`,
-  `/sitemap-{n}.xml`, `/feed.xml`, and `/rss.xml`. Generate the sitemap from
-  public registered HTML pages that pass the configured robots allow/deny
-  rules; exclude admin, auth, account, API, contact, and feed paths. IDEA.md
-  keeps user profiles private and defines no public item resource, so user
-  profiles and feed items must not be invented; both feeds still need valid
-  empty documents. Resolve every emitted URL through the per-request BuildURL
-  contract, return `503` when the sitemap or feeds cannot resolve an origin,
-  and omit only the robots `Sitemap:` line when no origin resolves. Implement
-  XML 1.0 sanitization/escaping, HEAD parity, split sitemap indexes, ETags,
-  conditional `304` responses, and public cache headers. `/robots.txt` now
-  renders configured allow/deny rules, uses the request-resolved absolute
-  sitemap URL when available, and omits that line when no origin resolves;
-  GET/HEAD and directive-injection tests cover the route. Atom and RSS routes
-  now return valid empty feeds because IDEA.md defines no public item resource;
-  they use a request-resolved origin, XML-safe title, ETag, Last-Modified, and
-  `Cache-Control: public, max-age=300`. Accurate sitemap `lastmod` and HTTP
-  `Last-Modified` timestamps have no defined source in AI.md; that template
-  contract gap is recorded in `../claudemgr/TODO.TEMPLATES.md`.
+- [ ] Complete the required public SEO files. `/robots.txt`, `/sitemap.xml`,
+  split `/sitemap-{n}.xml`, `/feed.xml`, and `/rss.xml` are mounted. Robots
+  renders configured allow/deny rules and omits the sitemap directive without
+  an origin. Sitemap entries come from public page registry entries, obey the
+  crawler rules, exclude admin/auth/account/API/contact/feed/static paths,
+  resolve absolute URLs per request, support indexes and split files, return
+  404 for unsplit or out-of-range children, sanitize XML and use ETags. The
+  empty feeds are correct because IDEA.md defines no public item resource.
+  Remaining work includes full `lastmod` sources for data-backed pages, local
+  and data-URI sitemap images, and explicit no-origin, split, conditional-
+  request, and runtime HEAD coverage. Pages with unknown modification sources
+  omit `lastmod`; the HTTP Last-Modified header is omitted when the sitemap
+  contains such pages. Keep user profiles and feed items out because
+  IDEA.md defines no public profiles or item resource. The feeds use
+  request-resolved origins, XML-safe titles, ETags, Last-Modified, and
+  `Cache-Control: public, max-age=300`.
 
 ## Identity and infrastructure services
 
@@ -83,9 +80,10 @@ This file tracks unfinished project implementation work. AI.md is the implementa
   agent routes; the inventory comparison now counts only explicit methods,
   leaving implicit ordinary `HEAD` support to the separate route behavior
   checks while preserving explicit protocol `HEAD` declarations. Unresolved
-  agent schemas stay out of OpenAPI. The separate API inventory contract
-  contradiction is recorded in
-  `../claudemgr/TODO.TEMPLATES.md`.
+  agent schemas stay out of OpenAPI. The current route contract has been
+  checked against the relevant AI.md inventory rules; no AI.md contradiction
+  was found in this area, and the template-maintainers' inbox contains no
+  matching report.
 - [ ] Complete the GraphQL schema from catalog-declared public typed reads.
   The code-first async-graphql schema now follows Part 14 field naming for
   `serverAbout`, `serverHelp`, `serverMcpHelp`, `serverTerms`, `serverDpo`,
@@ -153,5 +151,5 @@ This file tracks unfinished project implementation work. AI.md is the implementa
 
 ## Completion and verification
 
-- [ ] Complete the remaining browser, platform, service, security, dependency, and CI-provider checks required by AI.md. The latest full `make test DOCKER_TIMEOUT=600` run passed shell lint, license verification, formatting, Clippy, `cargo audit`, and both `cargo deny` checks. Its library suite had 280 passes and one failure: the IDEA/template API inventory reports extensive unimplemented route drift across user APIs and standards protocols, including DAV, OIDC, SAML, and SCEP. The robots route's default and configured rule tests passed in this run. The inventory failure still stops the combined gate before coverage and binary smoke checks; the server, CLI, and agent test suites passed in that full run. The separate `tests/run_tests.sh` passes its local-platform static musl build, Alpine binary/health checks, and operator-token requests (missing, wrong, real `server.token`, and query-string rejection); the real token is read from the runtime `secrets.yml` without printing it. The build uses the image-installed Rustup toolchain without mounting over `RUSTUP_HOME`, and it no longer performs the shipped-image check owned by `make docker` and CI. The basic script still needs the full CLI and agent functionality checks plus Tor and I2P health checks. The GraphQL autodiscovery mapping, endpoint, and generated schema snapshot tests passed. Both focused feed tests pass, and the MkDocs site builds successfully. Validate GitHub/Gitea/Forgejo workflows, GitLab CI, and Jenkins with their native tooling, then run the required provider CI jobs.
+- [ ] Complete the remaining browser, platform, service, security, dependency, and CI-provider checks required by AI.md. The latest full `make test DOCKER_TIMEOUT=600` run passed shell lint, license verification, formatting, Clippy, `cargo audit`, and both `cargo deny` checks. Its library suite had 286 passes and one failure: the IDEA/template API inventory reports extensive unimplemented route drift across user APIs and standards protocols, including DAV, OIDC, SAML, and SCEP. Robots and sitemap route, split, image, timestamp, and origin-response tests passed; the public route test confirmed sitemap filtering and HEAD behavior. The inventory failure still stops the combined gate before coverage and binary smoke checks; the server, CLI, and agent test suites passed in that full run. The separate `tests/run_tests.sh` passes its local-platform static musl build, Alpine binary/health checks, and operator-token requests (missing, wrong, real `server.token`, and query-string rejection); the real token is read from the runtime `secrets.yml` without printing it. The build uses the image-installed Rustup toolchain without mounting over `RUSTUP_HOME`, and it no longer performs the shipped-image check owned by `make docker` and CI. The basic script still needs the full CLI and agent functionality checks plus Tor and I2P health checks. The GraphQL autodiscovery mapping, endpoint, and generated schema snapshot tests passed. Both focused feed tests pass, and the MkDocs site builds successfully. All nine GitHub workflow files parse with `act --list`, and the CI `workflow-policy` job passed under `act`. GitLab CI parses with `yq`; Gitea and Forgejo workflows also parse as YAML, but `act` rejects their provider-specific `gitea`/`forgejo` expression contexts and is not their native runner. Validate those providers and Jenkins with their native tooling, then run the required provider CI jobs.
 - [ ] Verify every AI.md FINAL CHECKPOINT item and resolve all implementation and documentation drift.

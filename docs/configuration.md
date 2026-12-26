@@ -295,8 +295,20 @@ web:
     deny: []
 ```
 
-These rules currently affect `/robots.txt`; sitemap generation is not yet
-implemented.
+Sitemap generation uses the same rules and excludes authenticated, admin,
+contact, API, feed, and static file paths. It resolves every sitemap URL from
+the current request origin. `seo.sitemap.max_urls` controls the number of URLs
+per file and cannot exceed the sitemap protocol limit of 50,000. When the
+limit is exceeded, `/sitemap.xml` becomes an index and `/sitemap-{n}.xml`
+serves the child files. Set `seo.sitemap.include_images: true` to include the
+configured OpenGraph image when it has a public HTTPS or same-origin URL.
+
+```yaml
+seo:
+  sitemap:
+    max_urls: 50000
+    include_images: false
+```
 
 ## Health check
 
