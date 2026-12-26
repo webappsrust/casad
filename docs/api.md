@@ -14,6 +14,8 @@ The current server implements the public pages, guest preferences, health endpoi
 | `GET` | `/server/security/thanks` | Public security acknowledgments |
 | `GET` | `/server/security/report/{tracking_id}` | One-shot security report status page; requires its tracking token |
 | `GET` | `/.well-known/security.txt` | RFC 9116 disclosure contacts and policy expiry |
+| `GET`, `HEAD` | `/.well-known/llms.txt` | Generated AI discovery document with eligible API routes, contacts, and the request-resolved `/mcp` URL with Server Admin token guidance |
+| `GET`, `HEAD` | `/llms.txt` | Alias for `/.well-known/llms.txt` |
 | `GET` | `/.well-known/pgp-key.asc` | Configured security report public key, or not found until configured |
 | `GET` | `/api/{api_version}/server/{admin_path}/web/well-known` | Server Admin bearer authenticated metadata for supported well-known resources |
 | `GET` | `/api/{api_version}/server/{admin_path}/web/well-known/preview/{name}` | Server Admin bearer authenticated exact preview for a supported well-known resource |

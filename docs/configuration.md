@@ -200,6 +200,25 @@ configured listener port and proxy scheme/port precedence, but trusted-origin
 learning, inferred wildcard domains, local-interface address fallbacks, HTTPS
 listeners, and live configuration reload are not implemented.
 
+The generated AI discovery files are always served at `/.well-known/llms.txt`
+and `/llms.txt`. Their optional controls are:
+
+```yaml
+web:
+  llms:
+    include_endpoints: true
+    include_schemas: false
+    custom_sections: []
+```
+
+Custom sections are appended in order. Each item has `title` (1–80 characters)
+and Markdown `content` (at most 4096 characters); at most ten are rendered.
+HTML is escaped, and links are limited to HTTPS or relative destinations. An
+operator file at `{data_dir}/web/.well-known/llms.txt` replaces the generated
+body for clearnet requests. Tor and I2P requests always use the generated
+body. The generated MCP line uses the request-resolved `/mcp` alias and names the
+operator `server.token` or an admin API token required by this server.
+
 Request limits default to a 10 MB body, a CPU-scaled active-request count, 30
 second read and write timeouts, and a 120 second idle timeout. Size and duration
 overrides require units, for example `10MB` and `30s`.

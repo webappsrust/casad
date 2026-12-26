@@ -60,8 +60,8 @@ The read-only `/server/{admin_path}/web/well-known` page lists the supported
 type, and exact served body. It has no settings or mutation controls. The
 paired GET APIs return the metadata and preview one entry by filename; unknown
 entries return `404`. `security.txt` is generated from current disclosure
-settings, while `pgp-key.asc` is available only when a public key is
-configured.
+settings, `llms.txt` is generated from current branding and registered API
+routes, and `pgp-key.asc` is available only when a public key is configured.
 
 The read-only `/server/{admin_path}/maintenance` page shows active maintenance
 status, recovery attempts, operator guidance, and the self-healing retry values.

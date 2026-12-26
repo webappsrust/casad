@@ -13,4 +13,13 @@ Client IP resolution preserves the TCP peer and ignores forwarding headers unles
 
 The built-in coordinated-disclosure policy is available at `/server/security/policy` and at `/api/{api_version}/server/security/policy` (JSON by default, raw Markdown for text requests). Public security pages, the key download route, the browser and API contact submission routes, the public security overview and thanks APIs, and the disclosure admin pages are mounted. Security and contact handlers provide the two-step review flow, persisted encrypted reports, SMTP delivery, report status notices, policy editing, acknowledgment management, and report updates. Startup performs PGP rotation recovery before opening the listener. Generate, import, and administrator-triggered rotation publish the public key; the administrator keypair page can retry pending keyserver submissions, and the runtime lifecycle task retries due submissions and removes retired private keys. PGP import, rotation, deletion, and private-key export have persistent sensitive-action limits; private-key export requires fresh authentication, the exact `EXPORT PGP KEY` phrase, and a 10–500 character reason, then returns an ASCII-armored download and records the actor, IP, and reason. Export is limited to once per hour per actor, with a shared five-attempt hourly limit across these sensitive actions. Before key deletion, the admin page warns that stored and in-flight PGP-encrypted reports become unreadable. Complete rejection auditing, cluster key storage, the shared keyserver-state adapter, and broader API, authorization, and product-service requirements remain unfinished.
 
+The public discovery files include RFC 9116 `/.well-known/security.txt`,
+generated `/.well-known/llms.txt` (also available at `/llms.txt`), and
+`/.well-known/pgp-key.asc` when a report key exists. The AI discovery document
+resolves public URLs per request, lists eligible registered API routes, and
+does not include administrator-only routes. An operator-provided llms file
+under the data directory replaces the generated body for clearnet requests;
+Tor and I2P requests always receive the generated variant, which omits
+clearnet contact addresses and links.
+
 Report security defects through the project's configured security reporting channel when one is established. Until then, do not include credentials, tokens, personal data, or other sensitive material in public issues or test output.
