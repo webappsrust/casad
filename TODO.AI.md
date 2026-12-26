@@ -44,7 +44,7 @@ This file tracks unfinished project implementation work. AI.md is the implementa
 - [ ] Implement authenticated domain administration and the Part 34 portal while preserving the domain directory as identity authority and disabling public registration.
 - [ ] Implement the IDEA.md route inventory with versioned APIs, paired pages for browser features, OpenAPI and GraphQL coverage, and authorization tests. Build one route catalog that drives route mounting, route-drift checks, OpenAPI/Swagger, GraphQL, MCP schemas, and `llms.txt`. The `### Page routes` inventory now declares the implemented MCP client help page using AI.md's required fields, and its parser validates that schema; implement page-route drift checks against AI.md's template registry, mounted routes, and IDEA.md. The MCP HTML page renders AI.md's eight ordered base section anchors plus a project section, registry-backed tools, accessible copy controls, request-resolved endpoint and alias URLs, and sanitized configured project Markdown with a product-specific fallback. Markdown rendering removes raw HTML and unsafe links. The versioned `/api/{api_version}/server/help/mcp` route returns AI.md's fixed JSON fields, registry-backed tools, absolute MCP and alias URLs, configured project Markdown with a nonempty product-specific fallback, and ignores untrusted forwarded-host headers. Complete the full FQDN/scheme/port resolver, including learned proxy origins, interface IP fallbacks, inferred wildcard domains, and live config reload. Direct `Host` is now used only for configured domains, configured `public_origin`, exposed overlay identities, or the system hostname when no public hostname is configured; arbitrary hosts are no longer reflected. Trusted proxy scheme and port precedence now follows AI.md, and direct requests fall back to the configured listener port. Validate `server.pages.help.mcp`, expose it in admin Pages → Help, and apply it through safe config reload. Expand the mounted Streamable HTTP MCP endpoint beyond its current eight registered public read tools; implement general Bearer token types/scopes, middleware-equivalent dispatch with rate limiting and audit attribution, and OpenAPI-derived tool schemas.
 
-- [ ] Implement the required public SEO files: `/robots.txt`, `/sitemap.xml`,
+- [ ] Implement the required public SEO files: `/sitemap.xml`,
   `/sitemap-{n}.xml`, `/feed.xml`, and `/rss.xml`. Generate the sitemap from
   public registered HTML pages that pass the configured robots allow/deny
   rules; exclude admin, auth, account, API, contact, and feed paths. IDEA.md
@@ -54,7 +54,10 @@ This file tracks unfinished project implementation work. AI.md is the implementa
   contract, return `503` when the sitemap or feeds cannot resolve an origin,
   and omit only the robots `Sitemap:` line when no origin resolves. Implement
   XML 1.0 sanitization/escaping, HEAD parity, split sitemap indexes, ETags,
-  conditional `304` responses, and public cache headers. Atom and RSS routes
+  conditional `304` responses, and public cache headers. `/robots.txt` now
+  renders configured allow/deny rules, uses the request-resolved absolute
+  sitemap URL when available, and omits that line when no origin resolves;
+  GET/HEAD and directive-injection tests cover the route. Atom and RSS routes
   now return valid empty feeds because IDEA.md defines no public item resource;
   they use a request-resolved origin, XML-safe title, ETag, Last-Modified, and
   `Cache-Control: public, max-age=300`. Accurate sitemap `lastmod` and HTTP

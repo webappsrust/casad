@@ -276,6 +276,28 @@ configured, the server logs one error and stays in maintenance mode instead of
 silently opening local SQLite files. File logging, backups, and the remaining
 `server.yml` settings are not implemented yet.
 
+## Crawler rules
+
+`/robots.txt` is generated for every request from `web.robots.allow` and
+`web.robots.deny`. The defaults are `/` and `/api` for `Allow`, with no
+`Disallow` entries. Entries must begin with one slash and cannot contain
+control characters. The response includes an absolute `Sitemap:` URL only
+when the request's origin resolves; it never emits a relative sitemap URL.
+The rules are advisory crawler guidance and do not grant or restrict API
+access.
+
+```yaml
+web:
+  robots:
+    allow:
+      - /
+      - /api
+    deny: []
+```
+
+These rules currently affect `/robots.txt`; sitemap generation is not yet
+implemented.
+
 ## Health check
 
 The optional root-level health alias is disabled by default. Set
