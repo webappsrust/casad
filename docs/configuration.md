@@ -324,9 +324,16 @@ Canonical and OpenGraph URLs use the request's accepted origin and route path.
 An absolute HTTPS `seo.canonical` value replaces the request origin while
 retaining the path. OpenGraph and Twitter tags are controlled by
 `seo.opengraph.enabled` and `seo.twitter.enabled`; `seo.og_image` accepts an
-HTTPS URL, a `data:image/` URI, or a same-origin root-relative path for page
-metadata. The page shell also emits WebSite JSON-LD. Empty optional values are
-omitted.
+HTTPS URL, a supported data URI, a local asset name, or a root-relative path
+in configuration. Page metadata currently renders HTTPS URLs, data-image
+URIs, and root-relative paths; public serving for named local branding assets
+is still unfinished. The page shell also emits WebSite JSON-LD. Empty optional
+values are omitted. `seo.meta_tags` supports up to 20 validated, escaped
+name/content pairs and ignores names that duplicate generated tags.
+`seo.verification` emits only non-empty values that match each provider's
+format. Custom verification entries require exactly one of `name` or
+`property`, plus non-empty content of at most 256 characters; invalid entries
+are omitted.
 
 ```yaml
 branding:
@@ -339,6 +346,15 @@ seo:
   author: ""
   canonical: ""
   noindex: false
+  meta_tags: {}
+  verification:
+    google: ""
+    bing: ""
+    yandex: ""
+    baidu: ""
+    pinterest: ""
+    facebook: ""
+    custom: []
   opengraph:
     enabled: true
   twitter:
