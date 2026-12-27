@@ -4,6 +4,7 @@ The current server implements the public pages, guest preferences, health endpoi
 
 | Method | Route | Purpose |
 |--------|-------|---------|
+| `GET` | `/api/{api_version}` | Versioned API root; returns the same public discovery document as `/api/autodiscover` |
 | `GET` | `/` | Product homepage rendered from the IDEA.md `### Homepage` content and current health state |
 | `GET` | `/server` | Permanent redirect to `/server/about` (includes any configured base URL) |
 | `GET` | `/server/about` | Project description and implementation state from IDEA.md |
@@ -144,8 +145,9 @@ implemented.
 The route catalog drives OpenAPI generation and the Swagger page. Contact and
 security routes have typed OpenAPI request and response schemas. GraphQL is
 code-first and exposes the typed public `serverAbout`, `serverHelp`,
-`serverMcpHelp`, `serverTerms`, `serverDpo`, `serverSecurityPolicy`,
-`autodiscover`, and `health` queries. The GraphQL field names follow the Part 14
+`serverMcpHelp`, `serverTerms`, `serverDpo`, `serverSecurityPolicy`, `apiRoot`,
+`autodiscover`, and `health` queries. `apiRoot` returns the same discovery data
+as the versioned API root. The GraphQL field names follow the Part 14
 operationId mapping. Health checks and statistics are represented as named
 entry lists. Autodiscovery release maps are represented as ordered key/value
 entry lists, and each value contains its version and SHA-256 checksum.

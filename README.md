@@ -50,6 +50,7 @@ The server reads `server.yml`, ordered YAML files in `server.d/`, and `secrets.y
 
 | Method | Route | Response |
 |--------|-------|----------|
+| `GET` | `/[baseurl]/api/{api_version}` | Versioned API root; same public discovery document as `/api/autodiscover` |
 | `GET` | `/[baseurl]/` | Server-rendered product homepage sourced from IDEA.md |
 | `GET` | `/[baseurl]/server` | Permanent redirect to `/[baseurl]/server/about` |
 | `GET` | `/[baseurl]/server/about` | About page sourced from IDEA.md |
