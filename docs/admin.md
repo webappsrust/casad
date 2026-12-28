@@ -41,6 +41,18 @@ collection policies, regenerating an agent token, and removing an agent after
 confirmation. The add and detail pages use CSRF-protected POST forms. Its
 paired API is documented in the [API reference](api.md).
 
+The `/server/{admin_path}/admins` page lets an authenticated administrator
+create anonymous Server Admin invitations, list invitations they created, and
+revoke their own active invitations. The create form is CSRF-protected and
+shows the invitation URL once after creation. New invitations expire after
+seven days by default; the administrator can choose a future UTC RFC 3339
+expiry, a finite use limit from 1 through 100, or an explicitly unlimited
+limit. The public `/server/auth/invite/server/{token}` page accepts an invite
+and creates an active administrator only when the invitation is valid and the
+username and email are unused. Invitation codes are stored only as hashes.
+The matching JSON endpoints and response envelopes are listed in the
+[API reference](api.md).
+
 The security administration area also provides report review and status
 updates at `/server/{admin_path}/security/reports`, editable disclosure policy
 and acknowledgment pages, and PGP keypair management. Keypair actions use

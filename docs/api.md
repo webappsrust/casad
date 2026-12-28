@@ -1,6 +1,6 @@
 # API
 
-The current server implements the public pages, guest preferences, health endpoints, unauthenticated server autodiscovery, first-run setup APIs, agent APIs, and the disclosure-report pages and contact submission flow listed below. The product route inventory is in [IDEA.md](https://github.com/webappsrust/casad/blob/main/IDEA.md#api-routes); many product routes remain unavailable.
+The current server implements the public pages, guest preferences, health endpoints, unauthenticated server autodiscovery, first-run setup APIs, agent APIs, owner-scoped Server Admin invitations, I2P settings, and the disclosure-report pages and contact submission flow listed below. The product route inventory is in [IDEA.md](https://github.com/webappsrust/casad/blob/main/IDEA.md#api-routes); many product routes remain unavailable.
 
 | Method | Route | Purpose |
 |--------|-------|---------|
@@ -65,6 +65,16 @@ The current server implements the public pages, guest preferences, health endpoi
 | `DELETE` | `/api/{api_version}/server/{admin_path}/agents/{agent_id}` | Remove an agent and its stored state |
 | `POST` | `/api/{api_version}/server/{admin_path}/agents/{agent_id}/token` | Regenerate the agent token and return it once |
 | `GET` | `/api/{api_version}/server/{admin_path}/agents/{agent_id}/metrics` | Read bounded recent agent metrics |
+| `POST` | `/api/{api_version}/server/{admin_path}/admins/invite` | Create an anonymous Server Admin invitation; `max_uses` defaults to 1, accepts 1–100, or 0 for explicitly unlimited use; `expires_at` defaults to seven days and may be null for no expiry; returns the one-time URL in the standard `{ok, data}` envelope |
+| `GET` | `/api/{api_version}/server/{admin_path}/admins/invites` | List only invitations created by the authenticated Server Admin; URLs and token hashes are never returned |
+| `DELETE` | `/api/{api_version}/server/{admin_path}/admins/invites/{id}` | Revoke the caller's invitation; returns `404` for an invitation owned by another administrator |
+| `GET` | `/api/{api_version}/server/auth/invite/server/{token}` | Validate an anonymous Server Admin invitation without disclosing its owner |
+| `POST` | `/api/{api_version}/server/auth/invite/server/{token}` | Accept an invitation with `username`, `email`, and `password`; atomically consumes the invitation and creates the active administrator; returns only the username, masked email, and status |
+| `GET` | `/server/{admin_path}/admins` | Protected administrator page for the caller's invitations and one-time link creation |
+| `POST` | `/server/{admin_path}/admins/invite` | CSRF-protected invitation form action; redirects back with the new URL shown once |
+| `POST` | `/server/{admin_path}/admins/invites/{id}/revoke` | CSRF-protected revoke action for the caller's invitation |
+| `GET` | `/server/auth/invite/server/{token}` | Public invitation acceptance form; unavailable or invalid invitations do not disclose account data |
+| `POST` | `/server/auth/invite/server/{token}` | Public HTML form action that validates policy, creates the administrator, and redirects to sign-in |
 | `GET` | `/server/{admin_path}/agents` | Protected agent administration list |
 | `GET` | `/server/{admin_path}/agents/add` | Protected agent enrollment form |
 | `POST` | `/server/{admin_path}/agents` | CSRF-protected agent enrollment-token creation |
