@@ -117,7 +117,7 @@ The current server implements the public pages, guest preferences, health endpoi
 | `GET` | `/api/{api_version}/server/preferences/sync` | Stateless export URL and code |
 | `GET` | `/api/{api_version}/server/preferences/sync/import` | Additive import; invalid values do not fail the request |
 | `GET` | `/api/{api_version}/server/{admin_path}/branding` | Server Admin Bearer token; read the full branding, SEO, theme, and site-verification settings object |
-| `PATCH` | `/api/{api_version}/server/{admin_path}/branding` | Server Admin Bearer token; partial nested settings update. Unknown key is `400`, invalid value is `422`, decoded image over 256 KiB is `413`; response contains the updated settings |
+| `PATCH` | `/api/{api_version}/server/{admin_path}/branding` | Server Admin Bearer token; partial nested settings update. Unknown key is `400`, invalid value is `422`, decoded image over 256 KiB is `413`, unavailable cluster config sync is `503`; response contains the updated settings |
 | `GET` | `/server/{admin_path}/branding` | Authenticated Server Admin branding and SEO editor |
 | `POST` | `/server/{admin_path}/branding` | CSRF-protected branding and SEO save; multipart image upload supported; changes are applied without restart |
 | `GET` | `/server/terms` | Built-in Terms of Service page rendered in the shared public shell |

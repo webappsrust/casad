@@ -338,7 +338,9 @@ are omitted.
 
 The authenticated Branding page and its JSON API write each setting to the
 configuration layer that supplies it. Branding and SEO changes are hot
-reloaded and are visible without a server restart. The page also accepts
+reloaded and are visible without a server restart in single-instance mode.
+Cluster writes require the shared configuration database adapter, which is not
+implemented yet. The page also accepts
 multipart logo, favicon, and OpenGraph image uploads; uploaded files are
 stored under `{data_dir}/assets/` with private file permissions.
 

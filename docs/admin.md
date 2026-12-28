@@ -68,7 +68,9 @@ The `/server/{admin_path}/branding` page edits the display name, tagline,
 metadata description, logo and favicon references, default theme and accent,
 SEO metadata, social cards, and all supported site verification codes. The
 page validates provider codes and custom verification tags on save, and the
-configuration reloads without restarting the server. Logo, favicon, and
+single-instance configuration reloads without restarting the server. Cluster
+mode returns an unavailable response until the shared configuration database
+adapter is implemented. Logo, favicon, and
 OpenGraph image values may be HTTPS URLs, supported data URIs, or safe local
 asset names; the paired API is `GET` and `PATCH
 /api/{api_version}/server/{admin_path}/branding`.
