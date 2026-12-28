@@ -324,16 +324,23 @@ Canonical and OpenGraph URLs use the request's accepted origin and route path.
 An absolute HTTPS `seo.canonical` value replaces the request origin while
 retaining the path. OpenGraph and Twitter tags are controlled by
 `seo.opengraph.enabled` and `seo.twitter.enabled`; `seo.og_image` accepts an
-HTTPS URL, a supported data URI, a local asset name, or a root-relative path
-in configuration. Page metadata currently renders HTTPS URLs, data-image
-URIs, and root-relative paths; public serving for named local branding assets
-is still unfinished. The page shell also emits WebSite JSON-LD. Empty optional
+HTTPS URL, a supported data URI, or a file name in `{data_dir}/assets/`.
+Local asset names have no path components and are served from the branding
+asset route. Each image is limited to 256 KiB. SVG branding files reject
+scripts, event-handler attributes, foreign objects, and external references.
+The page shell also emits WebSite JSON-LD. Empty optional
 values are omitted. `seo.meta_tags` supports up to 20 validated, escaped
 name/content pairs and ignores names that duplicate generated tags.
 `seo.verification` emits only non-empty values that match each provider's
 format. Custom verification entries require exactly one of `name` or
 `property`, plus non-empty content of at most 256 characters; invalid entries
 are omitted.
+
+The authenticated Branding page and its JSON API write each setting to the
+configuration layer that supplies it. Branding and SEO changes are hot
+reloaded and are visible without a server restart. The page also accepts
+multipart logo, favicon, and OpenGraph image uploads; uploaded files are
+stored under `{data_dir}/assets/` with private file permissions.
 
 ```yaml
 branding:

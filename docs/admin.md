@@ -64,6 +64,15 @@ separate CSRF-protected forms; PGP rotation and private-key export require
 fresh authentication and are audited. If the database is unavailable, these
 pages return the shared themed 503 page response instead of a bare text error.
 
+The `/server/{admin_path}/branding` page edits the display name, tagline,
+metadata description, logo and favicon references, default theme and accent,
+SEO metadata, social cards, and all supported site verification codes. The
+page validates provider codes and custom verification tags on save, and the
+configuration reloads without restarting the server. Logo, favicon, and
+OpenGraph image values may be HTTPS URLs, supported data URIs, or safe local
+asset names; the paired API is `GET` and `PATCH
+/api/{api_version}/server/{admin_path}/branding`.
+
 The network section includes `/server/{admin_path}/network/i2p` and its paired
 API for provider status, `enabled`, `binary`, and `sam_address` settings,
 validation, restart, and destination regeneration. `i2p.expose` remains a
