@@ -56,8 +56,12 @@ This file tracks unfinished project implementation work. AI.md is the implementa
   description, keywords, author, route-aware robots directives, canonical and
   OpenGraph URLs, Twitter cards, and WebSite JSON-LD. It applies the global
   `seo.noindex` response header and fails closed for unregistered and
-  personalized pages. Remaining work includes site-verification tags,
-  validation and serving for configured local/data images, full `lastmod`
+  personalized pages. Site-verification tags already validate provider formats,
+  omit invalid and empty values, validate custom attributes/content, and escape
+  rendered values. The required Branding admin page and paired GET/PATCH API
+  are not implemented, so save-time validation and no-restart updates remain
+  blocked on that feature. Remaining work includes validation and serving for
+  configured local/data images, full `lastmod`
   sources for data-backed pages, and explicit no-origin, split,
   conditional-request, and runtime HEAD coverage. Pages with unknown modification sources
   omit `lastmod`; the HTTP Last-Modified header is omitted when the sitemap

@@ -19,11 +19,34 @@ The CLI accepts generic API requests in the form:
 
 ```sh
 casad-cli request GET /api/v1/server/healthz
-casad-cli --output json request POST /api/v1/example '{"value":"example"}'
+casad-cli --format json request POST /api/v1/example '{"value":"example"}'
 ```
 
 These show the command shape and require the requested route. Configure the
 server URL explicitly when automatic profile selection is unavailable.
+
+## CLI flags
+
+| Flag | Meaning |
+|------|---------|
+| `--help`, `-h` | Print help without opening the TUI. |
+| `--version`, `-v` | Print version and build details. |
+| `--server URL` | Use a server for this run; a verified embedded OfficialSite or saved profile may provide the default. |
+| `--token TOKEN` | Use an API token for this run. |
+| `--token-file FILE` | Read the token from a file for this run; the token is not saved. |
+| `--user NAME` | Select a user or organization context (`@user`, `+org`, or an unprefixed name). |
+| `--config NAME` | Select a named or path-based CLI profile. |
+| `--format FORMAT` | Select `table`, `json`, or `plain` output; the saved default is `output.format`. |
+| `--color auto\|on\|off` | Select terminal color behavior; `NO_COLOR` is respected. |
+| `--lang CODE` | Select the output language. |
+| `--debug` | Enable debug output. |
+| `--update [check\|yes]` | Check for an update, or install it when `yes` is supplied. |
+| `--shell completions SHELL` | Print a completion script for bash, zsh, fish, or PowerShell. |
+| `--shell init SHELL` | Print an eval-ready wrapper for bash, zsh, fish, sh, dash, ksh, PowerShell, or `pwsh`. |
+
+Only help and version have short forms. The CLI does not have a global
+`--output` flag; server maintenance export commands use `--output FILE` for a
+separate purpose.
 
 An API token may be provided with `--token`, `--token-file`, `CASAD_TOKEN`, or
 `TOKEN`; tokens supplied on the command line or in environment variables are

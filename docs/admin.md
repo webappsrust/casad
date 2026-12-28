@@ -30,8 +30,12 @@ Bearer credential.
 
 The current authenticated Server Admin pages include the dashboard at
 `/server/{admin_path}`, server information at `/server/{admin_path}/info`, and
-agent management at `/server/{admin_path}/agents`. Protected pages require an
-enabled Server Admin session. The information page shows the application
+agent management at `/server/{admin_path}/agents`. The status endpoint at
+`/server/{admin_path}/status` requires an enabled Server Admin session and
+returns `running`, `pending_restart`, and `restart_reason` with `private,
+no-store` caching. The dashboard displays a restart warning and the changed
+setting names while a restart is pending. Protected pages require an enabled
+Server Admin session. The information page shows the application
 version, build commit and date, Rust version, runtime OS and architecture,
 configured mode, and database, cache, disk, and scheduler health states.
 
