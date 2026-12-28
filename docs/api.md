@@ -116,6 +116,10 @@ The current server implements the public pages, guest preferences, health endpoi
 | `POST` | `/api/{api_version}/server/preferences` | Partial JSON or form save; `400 VALIDATION_FAILED` when no supplied value is valid |
 | `GET` | `/api/{api_version}/server/preferences/sync` | Stateless export URL and code |
 | `GET` | `/api/{api_version}/server/preferences/sync/import` | Additive import; invalid values do not fail the request |
+| `GET` | `/api/{api_version}/server/{admin_path}/branding` | Server Admin Bearer token; read the full branding, SEO, theme, and site-verification settings object |
+| `PATCH` | `/api/{api_version}/server/{admin_path}/branding` | Server Admin Bearer token; partial nested settings update. Unknown key is `400`, invalid value is `422`, decoded image over 256 KiB is `413`; response contains the updated settings |
+| `GET` | `/server/{admin_path}/branding` | Authenticated Server Admin branding and SEO editor |
+| `POST` | `/server/{admin_path}/branding` | CSRF-protected branding and SEO save; multipart image upload supported; changes are applied without restart |
 | `GET` | `/server/terms` | Built-in Terms of Service page rendered in the shared public shell |
 | `GET` | `/api/{api_version}/server/terms` | Built-in Terms content in a standard `{ok, data}` JSON envelope |
 | `GET` | `/server/security/policy` | Built-in coordinated-disclosure policy page |
@@ -124,7 +128,7 @@ The current server implements the public pages, guest preferences, health endpoi
 | `GET` | `/api/{api_version}/server/dpo` | DPO contact JSON (`name`, `email`, `privacy_url`); the privacy URL resolves from the request origin and base URL, or is `null` when no public origin can be resolved |
 | `GET` | `/server/healthz` | Browser-facing health page with JSON and readable text negotiation |
 | `GET` | `/healthz` | Optional direct alias to `/server/healthz`, disabled unless `healthz.root.enabled` is true |
-| `GET` | `/api/{api_version}/server/healthz` | Versioned health response |
+| `GET` | `/api/{api_version}/server/healthz` | Versioned health response including `public_ips.ipv4`, `public_ips.ipv6`, and `public_ips.last_checked` when available |
 | `GET` | `/api/{api_version}/server/healthz.txt` | Flat, machine-oriented health values |
 | `GET` | `/api/healthz` | Unversioned health alias |
 
