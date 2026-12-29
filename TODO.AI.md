@@ -86,10 +86,11 @@ This file tracks unfinished project implementation work. AI.md is the implementa
   shell lint, license verification, formatting, Clippy, advisory, and license
   checks; 318 of 319 library tests passed, and the three binary test suites
   passed. Timestamp precision and all required 64-bit boundary tests pass.
-  Coverage did not run because
-  the full inventory test failed. The full inventory test still fails because
-  many declared template and IDEA endpoints are not mounted, including
-  user APIs, DAV, OIDC, SAML, and SCEP routes. Implement each endpoint only
+  Coverage did not run because the full inventory test failed. A focused run
+  against the current AI.md on 2026-12-29 still fails: declared but unmounted
+  groups include user/auth and organization APIs, metrics, admin/domain and
+  service management, reports and logs, ACME, DAV, OIDC, SAML, and SCEP routes.
+  Implement each endpoint only
   after its request, response, persistence, error, authorization, and audit
   contract is complete. The current catalog includes mounted setup, public,
   preference, health, autodiscovery, binary, MCP, agent, and owner-scoped Server
